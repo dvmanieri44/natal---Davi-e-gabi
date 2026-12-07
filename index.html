@@ -1,210 +1,192 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Memórias de 2025 - Natal em Vermelho e Branco</title>
-  <!-- Estilos principais -->
-  <link rel="stylesheet" href="style.css" />
-  <!-- Fonte moderna -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet" />
-  <!-- Ícones Font Awesome para sprites decorativos -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f0e6">
+  <meta name="description" content="O Natal de Davi e Gabi. Um lugar para revisitar nossas memórias de cada ano.">
+  <title>Nosso Natal · Davi &amp; Gabi</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <!-- Corações flutuantes para decorar -->
-  <div class="hearts" aria-hidden="true">
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-    <span class="heart">❤</span>
-  </div>
-  <div id="password-modal" class="password-modal" role="dialog" aria-modal="true" aria-labelledby="password-title">
-    <div class="password-card">
-      <h2 id="password-title">Acesso protegido</h2>
-      <p>Digite a senha para continuar, na hora certa você vai saber bebê.😏❤️</p>
-      <div class="password-row">
-        <input id="password-input" type="password" inputmode="numeric" autocomplete="off" />
-        <button id="password-submit" type="button">Entrar</button>
-      </div>
-      <p id="password-error" class="password-error" aria-live="polite"></p>
+  <header class="container site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>Davi <i>&amp;</i> Gabi</span>
     </div>
-  </div>
-  <div id="quiz-modal" class="quiz-modal hidden" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
-    <div class="password-card">
-      <h2 id="quiz-title">Perguntinha</h2>
-      <p>Quanto e 20 + 30 (Perguntinha so pra ver se voce ta acordada)</p>
-      <div class="quiz-buttons">
-        <button type="button" data-quiz-answer="50">50</button>
-        <button type="button" data-quiz-answer="55">55</button>
-        <button type="button" data-quiz-answer="53">53</button>
-      </div>
-      <p id="quiz-error" class="password-error" aria-live="polite"></p>
-    </div>
-  </div>
-  <!-- Cabeçalho com ícones decorativos -->
-  <header>
-    <div class="toolbar">
-      <button id="mute-toggle" class="icon-button" type="button" aria-label="Silenciar ou ativar musica">
-        <img src="icons/icons8-volume-alto-50.png" alt="Volume" />
-      </button>
-    </div>
-    <div class="decor">
-      <i class="fa-solid fa-heart"></i>
-      <i class="fa-solid fa-gift"></i>
-      <i class="fa-solid fa-tree"></i>
-      <i class="fa-solid fa-bell"></i>
-    </div>
-    <h1>Feliz Natal, meu amor!</h1>
-    <p>Recordando nossos melhores momentos de 2025</p>
+    <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false">
+      <span class="music-note" aria-hidden="true">♫</span>
+      Música
+    </button>
   </header>
 
-  <main>
-    <section class="timeline">
-      <!-- Memória 1 -->
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 1</h2>
-          <div class="image-container">
-            <img src="images/foto4.jpeg" alt="Memória 1" />
-          </div>
-          <p>Tivemos várias viagens: Ubatuba, Curaçao, Curitiba e até Poços de Caldas (mas nenhum juntos AINDA)</p>
-        </div>
-      </article>
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <p>Vou ler seus pensamentos 🧐</p>
-          <div class="loading-dots" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-          <p><strong>Resultado:</strong></p>
-          <p class="loading-result">Voce ta sorrindo agora. Acertei?</p>
-        </div>
-      </article>
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Nosso <em>Natal</em></h1>
+        <p>Um presente a cada Natal, para revisitar o nosso ano juntos.</p>
+      </div>
+    </section>
 
+    <div class="edition-tabs" role="tablist" aria-label="Edições de Natal">
+      <button id="tab-2025" class="edition-tab" type="button" role="tab" aria-selected="true" aria-controls="edicao-2025">
+        <span>Edição 2025</span>
+      </button>
+      <button id="tab-2026" class="edition-tab" type="button" role="tab" aria-selected="false" aria-controls="edicao-2026" tabindex="-1">
+        <span>Edição 2026</span>
+        <span class="edition-status">Em breve</span>
+      </button>
+    </div>
 
-    
-<!-- Memória 2 -->
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 2</h2>
-          <div class="image-container">
-            <img src="images/foto2.jpeg" alt="Memória 2" />
-          </div>
-          <p>Te levei duas vezes no Let’s Eat para comermos um delicioso hambúrguer.</p>
+    <section id="edicao-2025" class="edition-panel" role="tabpanel" aria-labelledby="tab-2025" tabindex="0">
+      <div id="edition-lock" class="paper-card access-card">
+        <div class="edition-copy">
+          <span class="envelope-icon" aria-hidden="true"></span>
+          <h2>Memórias de 2025</h2>
+          <p>Na hora certa você vai saber a senha, bebê. ❤️</p>
         </div>
-      </article>
+        <form id="password-form" class="access-form">
+          <label for="password-input">Senha da edição</label>
+          <div class="password-row">
+            <input id="password-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Digite a senha" aria-describedby="password-error" required>
+            <button class="primary-button" type="submit">Abrir edição</button>
+          </div>
+          <p id="password-error" class="form-error" role="status"></p>
+        </form>
+      </div>
 
-      <!-- Memória 3 -->
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 3</h2>
-          <div class="image-container">
-            <img src="images/foto3.jpeg" alt="Memória 3" />
-          </div>
-          <p>Não só te levei no Let’s Eat, como também em vários cafés da manhã para comer um delicioso lanche americano, hehehe.</p>
+      <div id="memories" hidden>
+        <div class="memories-heading">
+          <h2 tabindex="-1">Feliz Natal, meu amor!</h2>
+          <p>Recordando nossos melhores momentos de 2025.</p>
         </div>
-      </article>
+        <div class="timeline">
+          <article class="paper-card memory">
+            <h3>Memória 1</h3>
+            <div class="memory-content">
+              <img src="images/foto4.jpeg" alt="Registro de uma das viagens de 2025" loading="lazy" decoding="async">
+              <p>Tivemos várias viagens: Ubatuba, Curaçao, Curitiba e até Poços de Caldas (mas nenhum juntos AINDA)</p>
+            </div>
+          </article>
 
-    <article class="timeline-entry quiz-entry">
-        <div class="timeline-content">
-          <p>Perguntinha rapida...</p>
-        </div>
-      </article>
+          <article class="paper-card memory memory-note">
+            <h3>Vou ler seus pensamentos 🧐</h3>
+            <div class="memory-content" role="status">
+              <p id="reading-status">Lendo seus pensamentos…</p>
+              <p id="reading-result" hidden><strong>Resultado:</strong> Voce ta sorrindo agora. Acertei?</p>
+            </div>
+          </article>
 
-      <!-- Memória 4 -->
+          <article class="paper-card memory">
+            <h3>Memória 2</h3>
+            <div class="memory-content">
+              <img src="images/foto2.jpeg" alt="Lembrança do Let’s Eat" loading="lazy" decoding="async">
+              <p>Te levei duas vezes no Let’s Eat para comermos um delicioso hambúrguer.</p>
+            </div>
+          </article>
 
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 4</h2>
-          <div class="image-container">
-            <img src="images/foto1.jpeg" alt="Memória 4" />
-          </div>
-          <p>Teve batizado de gente importante.😏</p>
-        </div>
-      </article>
+          <article class="paper-card memory">
+            <h3>Memória 3</h3>
+            <div class="memory-content">
+              <img src="images/foto3.jpeg" alt="Registro de um dos cafés da manhã" loading="lazy" decoding="async">
+              <p>Não só te levei no Let’s Eat, como também em vários cafés da manhã para comer um delicioso lanche americano, hehehe.</p>
+            </div>
+          </article>
 
-      <!-- Memória 5 -->
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 5</h2>
-          <div class="image-container">
-            <img src="images/foto5.jpeg" alt="Memória 5" />
-          </div>
-          <div class="image-container">
-            <img src="images/foto9.jpeg" alt="Memoria 9" />
-          </div>
-          <p>Tiramos os sisos, que dureza, kkkkkkkkk.</p>
-        </div>
-      </article>
+          <article class="paper-card memory memory-note" id="quiz-memory">
+            <h3>Perguntinha rápida…</h3>
+          </article>
 
-      <!-- Memória 6 -->
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 6</h2>
-          <div class="image-container">
-            <img src="images/foto6.jpeg" alt="Memória 6" />
-          </div>
-          <p>Fizemos uma decisão crucial para escolher se iríamos entrar de cabeça no Reserva Jacarandá… no fim, sou grato por não termos escolhido lá.</p>
-        </div>
-      </article>
+          <article class="paper-card memory">
+            <h3>Memória 4</h3>
+            <div class="memory-content">
+              <img src="images/foto1.jpeg" alt="Registro do batizado" loading="lazy" decoding="async">
+              <p>Teve batizado de gente importante.😏</p>
+            </div>
+          </article>
 
-      <!-- Memória 7 -->
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 7</h2>
-          <div class="image-container">
-            <img src="images/foto7.jpeg" alt="Memória 7" />
-          </div>
-          <p>Você tomou, pela primeira vez, caldo de cana (geladinho fica mais gostoso, né?).</p>
-        </div>
-      </article>
+          <article class="paper-card memory">
+            <h3>Memória 5</h3>
+            <div class="memory-content">
+              <div class="photo-pair">
+                <img src="images/foto5.jpeg" alt="Primeiro registro da época em que tiramos os sisos" loading="lazy" decoding="async">
+                <img src="images/foto9.jpeg" alt="Segundo registro da época em que tiramos os sisos" loading="lazy" decoding="async">
+              </div>
+              <p>Tiramos os sisos, que dureza, kkkkkkkkk.</p>
+            </div>
+          </article>
 
-      <!-- Memória 8 -->
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 8</h2>
-          <div class="image-container">
-            <img src="images/foto8.jpeg" alt="Memória 8" />
-          </div>
-          <p>E tomou cerveja e chope de vinho comigo — que isso? Minha mulher cachaceira? Kkkkkkkk, delícia.</p>
+          <article class="paper-card memory" id="second-track-start">
+            <h3>Memória 6</h3>
+            <div class="memory-content">
+              <img src="images/foto6.jpeg" alt="Registro da lembrança sobre o Reserva Jacarandá" loading="lazy" decoding="async">
+              <p>Fizemos uma decisão crucial para escolher se iríamos entrar de cabeça no Reserva Jacarandá… no fim, sou grato por não termos escolhido lá.</p>
+            </div>
+          </article>
+
+          <article class="paper-card memory">
+            <h3>Memória 7</h3>
+            <div class="memory-content">
+              <img src="images/foto7.jpeg" alt="Registro da primeira vez tomando caldo de cana" loading="lazy" decoding="async">
+              <p>Você tomou, pela primeira vez, caldo de cana (geladinho fica mais gostoso, né?).</p>
+            </div>
+          </article>
+
+          <article class="paper-card memory">
+            <h3>Memória 8</h3>
+            <div class="memory-content">
+              <img src="images/foto8.jpeg" alt="Registro do dia da cerveja e do chope de vinho" loading="lazy" decoding="async">
+              <p>E tomou cerveja e chope de vinho comigo — que isso? Minha mulher cachaceira? Kkkkkkkk, delícia.</p>
+            </div>
+          </article>
+
+          <article class="paper-card memory">
+            <h3>Memória 10</h3>
+            <div class="memory-content">
+              <img src="images/foto10.jpeg" alt="Registro da volta aos palcos" loading="lazy" decoding="async">
+              <p>Como último grande evento, nós dois voltando pros palcos, com uma baita nostalgia.</p>
+            </div>
+          </article>
+
+          <article class="paper-card memory memory-note">
+            <h3>Uma carta para você</h3>
+            <div class="memory-content">
+              <p>Bom, meu amor, isso e um pouco da nossa grande historia juntos, isso sem contar que tivemos a faculdade e uma grande evolucao no servico. Sinto como se esse ano tivesse sido aproveitado intensamente com voce. Tivemos diversas aventuras e experiencias novas juntos. Sou extremamente grato a Deus por voce na minha vida e que possamos desfrutar cada vez mais das bencaos de Deus. Eu te amo infinitamente, meu amor!</p>
+              <p>Com muito amor e carinho,<br>do seu Davi</p>
+              <p>Essas foram as memórias de 2025.<br>Mas a minha parte favorita…<br>Ainda não aconteceu ❤️💍<br>Continua...</p>
+            </div>
+          </article>
         </div>
-      </article>
-<!-- Memória 10 -->
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <h2>Memória 10</h2>
-          <div class="image-container">
-            <img src="images/foto10.jpeg" alt="Memória 10" />
-          </div>
-          <p>Como último grande evento, nós dois voltando pros palcos, com uma baita nostalgia.</p>
-        </div>
-      </article>
-      <article class="timeline-entry">
-        <div class="timeline-content">
-          <p>Bom, meu amor, isso e um pouco da nossa grande historia juntos, isso sem contar que tivemos a faculdade e uma grande evolucao no servico. Sinto como se esse ano tivesse sido aproveitado intensamente com voce. Tivemos diversas aventuras e experiencias novas juntos. Sou extremamente grato a Deus por voce na minha vida e que possamos desfrutar cada vez mais das bencaos de Deus. Eu te amo infinitamente, meu amor!</p>
-          <p>Com muito amor e carinho,<br />do seu Davi</p>
-          <p>Essas foram as memórias de 2025.<br />Mas a minha parte favorita…<br />Ainda não aconteceu ❤️💍<br />Continua...</p>
-        </div>
-      </article>
-</section>
+      </div>
+    </section>
+
+    <section id="edicao-2026" class="edition-panel" role="tabpanel" aria-labelledby="tab-2026" tabindex="0" hidden>
+      <div class="paper-card upcoming-card">
+        <span class="upcoming-star" aria-hidden="true">✦</span>
+        <h2>Natal de 2026</h2>
+        <p>As nossas memórias de 2026 vão ganhar um lugar aqui.</p>
+      </div>
+    </section>
   </main>
 
-  <footer>
-    &copy; 2025 - Presente especial de Natal para a minha latchazinha
+  <footer class="container site-footer">
+    <span aria-hidden="true">✦</span>
+    Presente especial de Natal para a minha latchazinha
   </footer>
 
-  <!-- Script de animações -->
-  <audio id="bg-music" src="music/Last%20Friday%20Night.mp3" loop autoplay></audio>
-  <audio id="bg-music-alt" src="music/Stephen%20Sanchez%20-%20Until%20I%20Found%20You%20(Official%20Video)%20%5BGxldQ9eX2wo%5D.mp3" loop></audio>
-  <script src="script.js"></script>
+  <dialog id="quiz-dialog" class="paper-card quiz-dialog" aria-labelledby="quiz-title" aria-describedby="quiz-question">
+    <h2 id="quiz-title">Perguntinha</h2>
+    <p id="quiz-question">Quanto é 20 + 30? (Perguntinha só pra ver se você tá acordada)</p>
+    <div class="quiz-buttons">
+      <button class="primary-button" type="button">50</button>
+      <button class="primary-button" type="button">55</button>
+      <button class="primary-button" type="button">53</button>
+    </div>
+    <p id="quiz-message" class="form-error" role="status"></p>
+  </dialog>
+
+  <audio id="bg-music" src="music/Last%20Friday%20Night.mp3" loop preload="none"></audio>
+  <audio id="bg-music-alt" src="music/Stephen%20Sanchez%20-%20Until%20I%20Found%20You%20(Official%20Video)%20%5BGxldQ9eX2wo%5D.mp3" loop preload="none"></audio>
 </body>
 </html>
