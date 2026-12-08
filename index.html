@@ -3,190 +3,360 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f0e6">
+  <meta name="theme-color" content="#f6f1e7">
   <meta name="description" content="O Natal de Davi e Gabi. Um lugar para revisitar nossas memórias de cada ano.">
   <title>Nosso Natal · Davi &amp; Gabi</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="yearbook.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <header class="container site-header">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">✦</span>
-      <span>Davi <i>&amp;</i> Gabi</span>
-    </div>
+    <p class="brand">Davi <i>&amp;</i> Gabi</p>
     <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false">
-      <span class="music-note" aria-hidden="true">♫</span>
+      <span class="music-state" aria-hidden="true"></span>
       Música
     </button>
   </header>
 
-  <main class="container">
+  <main>
     <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <h1 id="page-title">Nosso <em>Natal</em></h1>
-        <p>Um presente a cada Natal, para revisitar o nosso ano juntos.</p>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1 id="page-title">Nosso <em>Natal</em></h1>
+          <p>Um presente a cada Natal, para revisitar o nosso ano juntos.</p>
+        </div>
       </div>
     </section>
 
-    <div class="edition-tabs" role="tablist" aria-label="Edições de Natal">
-      <button id="tab-2025" class="edition-tab" type="button" role="tab" aria-selected="true" aria-controls="edicao-2025">
-        <span>Edição 2025</span>
-      </button>
-      <button id="tab-2026" class="edition-tab" type="button" role="tab" aria-selected="false" aria-controls="edicao-2026" tabindex="-1">
-        <span>Edição 2026</span>
-        <span class="edition-status">Em breve</span>
-      </button>
-    </div>
+    <div class="container">
+      <div class="edition-tabs" role="tablist" aria-label="Edições de Natal">
+        <button id="tab-2025" class="edition-tab" type="button" role="tab" aria-selected="true" aria-controls="edicao-2025">
+          2025
+        </button>
+        <button id="tab-2026" class="edition-tab" type="button" role="tab" aria-selected="false" aria-controls="edicao-2026" tabindex="-1">
+          2026
+        </button>
+      </div>
 
-    <section id="edicao-2025" class="edition-panel" role="tabpanel" aria-labelledby="tab-2025" tabindex="0">
-      <div id="edition-lock" class="paper-card access-card">
-        <div class="edition-copy">
-          <span class="envelope-icon" aria-hidden="true"></span>
-          <h2>Memórias de 2025</h2>
-          <p>Na hora certa você vai saber a senha, bebê. ❤️</p>
-        </div>
-        <form id="password-form" class="access-form">
-          <label for="password-input">Senha da edição</label>
-          <div class="password-row">
-            <input id="password-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Digite a senha" aria-describedby="password-error" required>
-            <button class="primary-button" type="submit">Abrir edição</button>
+      <section id="edicao-2025" class="edition-panel" role="tabpanel" aria-labelledby="tab-2025" tabindex="0">
+        <div id="edition-lock" class="edition-access">
+          <div class="edition-copy">
+            <h2>Memórias de 2025</h2>
+            <p>Na hora certa você vai saber a senha, bebê.</p>
           </div>
-          <p id="password-error" class="form-error" role="status"></p>
-        </form>
-      </div>
-
-      <div id="memories" hidden>
-        <div class="memories-heading">
-          <h2 tabindex="-1">Feliz Natal, meu amor!</h2>
-          <p>Recordando nossos melhores momentos de 2025.</p>
+          <form id="password-form" class="access-form">
+            <label for="password-input">Senha da edição</label>
+            <div class="password-row">
+              <input id="password-input" type="password" inputmode="numeric" autocomplete="off" aria-describedby="password-error" required>
+              <button class="primary-button" type="submit">Abrir edição</button>
+            </div>
+            <p id="password-error" class="form-error" role="status"></p>
+          </form>
         </div>
-        <div class="timeline">
-          <article class="paper-card memory">
-            <h3>Memória 1</h3>
-            <div class="memory-content">
-              <img src="images/foto4.jpeg" alt="Registro de uma das viagens de 2025" loading="lazy" decoding="async">
-              <p>Tivemos várias viagens: Ubatuba, Curaçao, Curitiba e até Poços de Caldas (mas nenhum juntos AINDA)</p>
-            </div>
-          </article>
 
-          <article class="paper-card memory memory-note">
-            <h3>Vou ler seus pensamentos 🧐</h3>
-            <div class="memory-content" role="status">
-              <p id="reading-status">Lendo seus pensamentos…</p>
-              <p id="reading-result" hidden><strong>Resultado:</strong> Voce ta sorrindo agora. Acertei?</p>
-            </div>
-          </article>
-
-          <article class="paper-card memory">
-            <h3>Memória 2</h3>
-            <div class="memory-content">
-              <img src="images/foto2.jpeg" alt="Lembrança do Let’s Eat" loading="lazy" decoding="async">
-              <p>Te levei duas vezes no Let’s Eat para comermos um delicioso hambúrguer.</p>
-            </div>
-          </article>
-
-          <article class="paper-card memory">
-            <h3>Memória 3</h3>
-            <div class="memory-content">
-              <img src="images/foto3.jpeg" alt="Registro de um dos cafés da manhã" loading="lazy" decoding="async">
-              <p>Não só te levei no Let’s Eat, como também em vários cafés da manhã para comer um delicioso lanche americano, hehehe.</p>
-            </div>
-          </article>
-
-          <article class="paper-card memory memory-note" id="quiz-memory">
-            <h3>Perguntinha rápida…</h3>
-          </article>
-
-          <article class="paper-card memory">
-            <h3>Memória 4</h3>
-            <div class="memory-content">
-              <img src="images/foto1.jpeg" alt="Registro do batizado" loading="lazy" decoding="async">
-              <p>Teve batizado de gente importante.😏</p>
-            </div>
-          </article>
-
-          <article class="paper-card memory">
-            <h3>Memória 5</h3>
-            <div class="memory-content">
-              <div class="photo-pair">
-                <img src="images/foto5.jpeg" alt="Primeiro registro da época em que tiramos os sisos" loading="lazy" decoding="async">
-                <img src="images/foto9.jpeg" alt="Segundo registro da época em que tiramos os sisos" loading="lazy" decoding="async">
+        <div id="memories" hidden>
+          <div class="memories-heading">
+            <h2 tabindex="-1">Feliz Natal, meu amor!</h2>
+            <p>Recordando nossos melhores momentos de 2025.</p>
+          </div>
+          <div class="timeline">
+            <article class="memory">
+              <h3>Memória 1</h3>
+              <div class="memory-content">
+                <img src="images/2025/foto4.jpeg" width="1599" height="1186" alt="Registro de uma das viagens de 2025" loading="lazy" decoding="async">
+                <p>Tivemos várias viagens: Ubatuba, Curaçao, Curitiba e até Poços de Caldas (mas nenhuma juntos AINDA).</p>
               </div>
-              <p>Tiramos os sisos, que dureza, kkkkkkkkk.</p>
-            </div>
-          </article>
+            </article>
 
-          <article class="paper-card memory" id="second-track-start">
-            <h3>Memória 6</h3>
-            <div class="memory-content">
-              <img src="images/foto6.jpeg" alt="Registro da lembrança sobre o Reserva Jacarandá" loading="lazy" decoding="async">
-              <p>Fizemos uma decisão crucial para escolher se iríamos entrar de cabeça no Reserva Jacarandá… no fim, sou grato por não termos escolhido lá.</p>
-            </div>
-          </article>
+            <article class="memory memory-note">
+              <h3>Vou ler seus pensamentos</h3>
+              <div class="memory-content" role="status">
+                <p id="reading-status">Lendo seus pensamentos…</p>
+                <p id="reading-result" hidden>Você tá sorrindo agora. Acertei?</p>
+              </div>
+            </article>
 
-          <article class="paper-card memory">
-            <h3>Memória 7</h3>
-            <div class="memory-content">
-              <img src="images/foto7.jpeg" alt="Registro da primeira vez tomando caldo de cana" loading="lazy" decoding="async">
-              <p>Você tomou, pela primeira vez, caldo de cana (geladinho fica mais gostoso, né?).</p>
-            </div>
-          </article>
+            <article class="memory">
+              <h3>Memória 2</h3>
+              <div class="memory-content">
+                <img src="images/2025/foto2.jpeg" width="738" height="1600" alt="Lembrança do Let’s Eat" loading="lazy" decoding="async">
+                <p>Te levei duas vezes no Let’s Eat para comermos um delicioso hambúrguer.</p>
+              </div>
+            </article>
 
-          <article class="paper-card memory">
-            <h3>Memória 8</h3>
-            <div class="memory-content">
-              <img src="images/foto8.jpeg" alt="Registro do dia da cerveja e do chope de vinho" loading="lazy" decoding="async">
-              <p>E tomou cerveja e chope de vinho comigo — que isso? Minha mulher cachaceira? Kkkkkkkk, delícia.</p>
-            </div>
-          </article>
+            <article class="memory">
+              <h3>Memória 3</h3>
+              <div class="memory-content">
+                <img src="images/2025/foto3.jpeg" width="899" height="1599" alt="Registro de um dos cafés da manhã" loading="lazy" decoding="async">
+                <p>Não só te levei no Let’s Eat, como também em vários cafés da manhã para comer um delicioso lanche americano, hehehe.</p>
+              </div>
+            </article>
 
-          <article class="paper-card memory">
-            <h3>Memória 10</h3>
-            <div class="memory-content">
-              <img src="images/foto10.jpeg" alt="Registro da volta aos palcos" loading="lazy" decoding="async">
-              <p>Como último grande evento, nós dois voltando pros palcos, com uma baita nostalgia.</p>
-            </div>
-          </article>
+            <article class="memory memory-note" id="quiz-memory">
+              <h3>Perguntinha rápida…</h3>
+            </article>
 
-          <article class="paper-card memory memory-note">
-            <h3>Uma carta para você</h3>
-            <div class="memory-content">
-              <p>Bom, meu amor, isso e um pouco da nossa grande historia juntos, isso sem contar que tivemos a faculdade e uma grande evolucao no servico. Sinto como se esse ano tivesse sido aproveitado intensamente com voce. Tivemos diversas aventuras e experiencias novas juntos. Sou extremamente grato a Deus por voce na minha vida e que possamos desfrutar cada vez mais das bencaos de Deus. Eu te amo infinitamente, meu amor!</p>
-              <p>Com muito amor e carinho,<br>do seu Davi</p>
-              <p>Essas foram as memórias de 2025.<br>Mas a minha parte favorita…<br>Ainda não aconteceu ❤️💍<br>Continua...</p>
-            </div>
-          </article>
+            <article class="memory">
+              <h3>Memória 4</h3>
+              <div class="memory-content">
+                <img src="images/2025/foto1.jpeg" width="1044" height="1600" alt="Registro do batizado" loading="lazy" decoding="async">
+                <p>Teve batizado de gente importante.</p>
+              </div>
+            </article>
+
+            <article class="memory">
+              <h3>Memória 5</h3>
+              <div class="memory-content">
+                <div class="photo-pair">
+                  <img src="images/2025/foto5.jpeg" width="899" height="1599" alt="Primeiro registro da época em que tiramos os sisos" loading="lazy" decoding="async">
+                  <img src="images/2025/foto9.jpeg" width="900" height="1600" alt="Segundo registro da época em que tiramos os sisos" loading="lazy" decoding="async">
+                </div>
+                <p>Tiramos os sisos, que dureza, kkkkkkkkk.</p>
+              </div>
+            </article>
+
+            <article class="memory" id="second-track-start">
+              <h3>Memória 6</h3>
+              <div class="memory-content">
+                <img src="images/2025/foto6.jpeg" width="1280" height="720" alt="Registro da lembrança sobre o Reserva Jacarandá" loading="lazy" decoding="async">
+                <p>Fizemos uma decisão crucial para escolher se iríamos entrar de cabeça no Reserva Jacarandá… no fim, sou grato por não termos escolhido lá.</p>
+              </div>
+            </article>
+
+            <article class="memory">
+              <h3>Memória 7</h3>
+              <div class="memory-content">
+                <img src="images/2025/foto7.jpeg" width="1200" height="1600" alt="Registro da primeira vez tomando caldo de cana" loading="lazy" decoding="async">
+                <p>Você tomou, pela primeira vez, caldo de cana (geladinho fica mais gostoso, né?).</p>
+              </div>
+            </article>
+
+            <article class="memory">
+              <h3>Memória 8</h3>
+              <div class="memory-content">
+                <img src="images/2025/foto8.jpeg" width="900" height="1600" alt="Registro do dia da cerveja e do chope de vinho" loading="lazy" decoding="async">
+                <p>E tomou cerveja e chope de vinho comigo — que isso? Minha mulher cachaceira? Kkkkkkkk, delícia.</p>
+              </div>
+            </article>
+
+            <article class="memory">
+              <h3>Memória 10</h3>
+              <div class="memory-content">
+                <img src="images/2025/foto10.jpeg" width="1600" height="1200" alt="Registro da volta aos palcos" loading="lazy" decoding="async">
+                <p>Como último grande evento, nós dois voltando pros palcos, com uma baita nostalgia.</p>
+              </div>
+            </article>
+
+            <article class="memory memory-letter">
+              <h3>Uma carta para você</h3>
+              <div class="memory-content">
+                <p>Bom, meu amor, isso é um pouco da nossa grande história juntos, isso sem contar que tivemos a faculdade e uma grande evolução no serviço. Sinto como se esse ano tivesse sido aproveitado intensamente com você. Tivemos diversas aventuras e experiências novas juntos. Sou extremamente grato a Deus por você na minha vida e que possamos desfrutar cada vez mais das bênçãos de Deus. Eu te amo infinitamente, meu amor!</p>
+                <p>Com muito amor e carinho,<br>do seu Davi</p>
+                <p class="letter-postscript">Essas foram as memórias de 2025.<br>Mas a minha parte favorita…<br>Ainda não aconteceu ❤️💍<br>Continua…</p>
+              </div>
+            </article>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="edicao-2026" class="edition-panel" role="tabpanel" aria-labelledby="tab-2026" tabindex="0" hidden>
-      <div class="paper-card upcoming-card">
-        <span class="upcoming-star" aria-hidden="true">✦</span>
-        <h2>Natal de 2026</h2>
-        <p>As nossas memórias de 2026 vão ganhar um lugar aqui.</p>
-      </div>
-    </section>
+      <section id="edicao-2026" class="edition-panel" role="tabpanel" aria-labelledby="tab-2026" tabindex="0" hidden>
+        <div id="edition-lock-2026" class="edition-access">
+          <div class="edition-copy">
+            <h2>Natal de 2026</h2>
+          </div>
+          <form class="access-form">
+            <label for="password-input-2026">Senha da edição</label>
+            <div class="password-row">
+              <input id="password-input-2026" type="password" inputmode="numeric" autocomplete="off" aria-describedby="password-error-2026" required>
+              <button class="primary-button" type="submit">Abrir edição</button>
+            </div>
+            <p id="password-error-2026" class="form-error" role="status"></p>
+          </form>
+        </div>
+        <div id="memories-2026" class="yearbook" hidden>
+          <section class="gift-scene" data-chapter="gabi" aria-labelledby="scene-title">
+            <div class="scene-print" aria-hidden="true">
+              <div class="scene-art">
+                <div class="tree-ambient-lights"></div>
+                <div class="scene-tree-lights"></div>
+              </div>
+            </div>
+            <div class="scene-inner">
+              <ol class="gift-lights" aria-hidden="true"></ol>
+              <div class="scene-toolbar">
+                <p class="scene-edition">Natal de 2026</p>
+                <div class="scene-actions">
+                  <button class="gift-effects-toggle" type="button">Pausar efeitos</button>
+                  <button class="yearbook-music-toggle" type="button">Tocar música</button>
+                  <button class="gift-archive-toggle" type="button" aria-expanded="false" aria-controls="yearbook-archive" hidden>Rever fotos</button>
+                </div>
+              </div>
+              <div class="scene-copy">
+                <h2 id="scene-title" tabindex="-1">Para a Gabi</h2>
+                <p class="scene-instruction">Puxe a fita ou toque no presente.</p>
+                <p class="gift-progress" role="status"></p>
+              </div>
+              <div class="scene-floor">
+                <button class="scene-object" type="button" aria-haspopup="dialog">
+                  <span class="gift-wrap" aria-hidden="true">
+                    <span class="gift-paper gift-paper-left"></span>
+                    <span class="gift-paper gift-paper-right"></span>
+                    <span class="gift-ribbon"><span class="gift-bow"></span></span>
+                    <span class="gift-snow"></span>
+                  </span>
+                  <span class="gift-envelope" aria-hidden="true" hidden>
+                    <span class="envelope-flap"></span>
+                    <span class="envelope-seal">G</span>
+                  </span>
+                  <span class="scene-object-label">Abrir presente</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section id="yearbook-archive" class="yearbook-archive" aria-labelledby="archive-title" hidden>
+            <header class="archive-header">
+              <h2 id="archive-title" tabindex="-1">Rever fotos</h2>
+              <button class="archive-back" type="button">Voltar à sala</button>
+            </header>
+
+            <section id="gabi-2026" class="yearbook-chapter" data-title="Para a Gabi" aria-labelledby="gabi-title" hidden>
+              <h3 id="gabi-title">Gabi</h3>
+              <ol class="chapter-photos" role="list">
+                <li class="chapter-photo" hidden>
+                  <figure>
+                    <img src="images/2026/GABI/gabi-01.jpeg" width="900" height="1600" alt="Gabi sorrindo à mesa" loading="lazy" decoding="async">
+                    <figcaption></figcaption>
+                  </figure>
+                </li>
+              </ol>
+            </section>
+
+            <section id="davi-2026" class="yearbook-chapter" data-title="Para o Davi" aria-labelledby="davi-title" hidden>
+              <h3 id="davi-title">Davi</h3>
+              <ol class="chapter-photos" role="list">
+                <li class="chapter-photo" hidden>
+                  <figure>
+                    <img src="images/2026/DAVI/davi-01.jpeg" width="900" height="1600" alt="Bicicleta do Davi em um caminho de terra" loading="lazy" decoding="async">
+                    <figcaption></figcaption>
+                  </figure>
+                </li>
+                <li class="chapter-photo" hidden>
+                  <figure>
+                    <img src="images/2026/DAVI/davi-02.jpeg" width="900" height="1600" alt="Davi e Gabi sorrindo ao ar livre" loading="lazy" decoding="async">
+                    <figcaption></figcaption>
+                  </figure>
+                </li>
+                <li class="chapter-photo" hidden>
+                  <figure>
+                    <img src="images/2026/DAVI/davi-03.jpeg" width="1600" height="1221" alt="Davi em uma foto no espelho" loading="lazy" decoding="async">
+                    <figcaption></figcaption>
+                  </figure>
+                </li>
+              </ol>
+            </section>
+
+            <section id="nos-dois-2026" class="yearbook-chapter chapter-together" data-title="Nós dois" aria-labelledby="together-title" hidden>
+              <h3 id="together-title">Nós dois</h3>
+              <ol class="chapter-photos" role="list">
+                <li class="chapter-photo" hidden>
+                  <figure>
+                    <img src="images/2026/CASAL/casal-01.jpeg" width="1200" height="1600" alt="Davi e Gabi juntos com velas acesas" loading="lazy" decoding="async">
+                    <figcaption></figcaption>
+                  </figure>
+                </li>
+                <li class="chapter-photo" hidden>
+                  <figure>
+                    <img src="images/2026/CASAL/casal-02.jpeg" width="720" height="1280" alt="Gabi e Davi abraçados" loading="lazy" decoding="async">
+                    <figcaption></figcaption>
+                  </figure>
+                </li>
+              </ol>
+            </section>
+            <button class="archive-letter" type="button" aria-haspopup="dialog" hidden>Rever dedicatória</button>
+          </section>
+
+          <dialog id="gift-unwrapping" class="gift-unwrapping" aria-labelledby="unwrap-title">
+            <div class="unwrap-body">
+              <h2 id="unwrap-title">Desembrulhe o presente</h2>
+              <div class="unwrap-box" aria-hidden="true">
+                <span class="unwrap-inside"></span>
+                <span class="unwrap-scrap unwrap-scrap-top"></span>
+                <span class="unwrap-scrap unwrap-scrap-right"></span>
+                <span class="unwrap-scrap unwrap-scrap-left"></span>
+                <span class="gift-ribbon unwrap-ribbon"><span class="gift-bow"></span></span>
+              </div>
+              <div class="unwrap-controls">
+                <p class="unwrap-progress" role="status"></p>
+                <button class="unwrap-tear" type="button" autofocus>Rasgar o papel</button>
+              </div>
+              <div class="unwrap-tools">
+                <button class="yearbook-music-toggle" type="button">Tocar música</button>
+                <form method="dialog">
+                  <button type="submit">Voltar à sala</button>
+                </form>
+              </div>
+            </div>
+          </dialog>
+
+          <dialog id="gift-reader" class="gift-reader" aria-labelledby="gift-reader-title">
+            <header class="gift-reader-header">
+              <div>
+                <h2 id="gift-reader-title" tabindex="-1"></h2>
+                <p class="gift-reader-position" role="status"></p>
+              </div>
+              <div class="gift-reader-actions">
+                <button class="yearbook-music-toggle" type="button">Tocar música</button>
+                <form method="dialog">
+                  <button class="gift-reader-close" type="submit" aria-label="Fechar">Fechar</button>
+                </form>
+              </div>
+            </header>
+            <div class="gift-reader-content"></div>
+            <nav class="gift-reader-navigation" aria-label="Fotos do álbum">
+              <button class="gift-reader-previous" type="button">Anterior</button>
+              <button class="primary-button gift-reader-next" type="button">Próxima foto</button>
+            </nav>
+            <form class="gift-reader-footer" method="dialog">
+              <button class="primary-button" type="submit">Voltar à sala</button>
+            </form>
+          </dialog>
+
+          <template id="dedication-2026">
+            <div class="yearbook-dedication">
+              <div class="dedication-paper">
+                <p>Meu amor, olhar pra essas fotos me deu vontade de viver tudo de novo com você. Sou muito grato a Deus por mais um ano do seu lado, pelas coisas que a gente conquistou e pelos dias simples que viraram lembrança.</p>
+                <p>Feliz Natal, minha latchazinha. Eu te amo infinitamente!</p>
+                <p class="dedication-signature">Com muito amor e carinho,<br>do seu Davi</p>
+              </div>
+            </div>
+          </template>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="container site-footer">
-    <span aria-hidden="true">✦</span>
     Presente especial de Natal para a minha latchazinha
   </footer>
 
-  <dialog id="quiz-dialog" class="paper-card quiz-dialog" aria-labelledby="quiz-title" aria-describedby="quiz-question">
+  <dialog id="quiz-dialog" class="quiz-dialog" aria-labelledby="quiz-title" aria-describedby="quiz-question">
     <h2 id="quiz-title">Perguntinha</h2>
     <p id="quiz-question">Quanto é 20 + 30? (Perguntinha só pra ver se você tá acordada)</p>
     <div class="quiz-buttons">
-      <button class="primary-button" type="button">50</button>
-      <button class="primary-button" type="button">55</button>
-      <button class="primary-button" type="button">53</button>
+      <button type="button">50</button>
+      <button type="button">55</button>
+      <button type="button">53</button>
     </div>
     <p id="quiz-message" class="form-error" role="status"></p>
+    <form class="quiz-dismiss" method="dialog">
+      <button type="submit">Fechar</button>
+    </form>
   </dialog>
 
   <audio id="bg-music" src="music/Last%20Friday%20Night.mp3" loop preload="none"></audio>
   <audio id="bg-music-alt" src="music/Stephen%20Sanchez%20-%20Until%20I%20Found%20You%20(Official%20Video)%20%5BGxldQ9eX2wo%5D.mp3" loop preload="none"></audio>
+  <audio id="bg-music-2026" src="music/jingle-bells-2026.mp3" loop preload="none"></audio>
 </body>
 </html>
