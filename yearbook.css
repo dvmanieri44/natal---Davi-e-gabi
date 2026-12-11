@@ -22,6 +22,87 @@ main:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])) .edition-tabs {
   --tape-edge: polygon(0 6%, 98% 0, 94% 17%, 100% 26%, 96% 39%, 100% 55%, 95% 74%, 99% 94%, 0 100%, 5% 82%, 0 64%, 4% 51%, 0 34%, 4% 19%);
 }
 
+.yearbook-entry {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  --entry-grain: repeating-linear-gradient(103deg, #65462612 0 1px, transparent 1px 6px);
+}
+
+.entry-layer {
+  position: absolute;
+  transform: var(--entry-rest, none);
+}
+
+.entry-paper-pine {
+  --entry-from: translate(-128%, -9%) rotate(-13deg);
+  --entry-to: translate(-128%, 9%) rotate(-11deg);
+  inset: -14% auto -14% -8%;
+  width: 77%;
+  background: var(--entry-grain), #25352a;
+  clip-path: polygon(0 0, 94% 0, 99% 12%, 93% 22%, 97% 35%, 92% 52%, 99% 67%, 95% 82%, 99% 100%, 0 100%);
+}
+
+.entry-paper-cream {
+  --entry-from: translate(126%, 13%) rotate(11deg);
+  --entry-to: translate(126%, -10%) rotate(9deg);
+  --entry-delay: 45ms;
+  --entry-release: 65ms;
+  inset: -14% -8% -14% auto;
+  width: 72%;
+  background: var(--entry-grain), #f1e0c0;
+  clip-path: polygon(7% 0, 100% 0, 100% 100%, 2% 100%, 6% 88%, 1% 73%, 7% 60%, 1% 45%, 8% 32%, 3% 17%);
+}
+
+.entry-paper-wine {
+  --entry-rest: rotate(-19deg);
+  --entry-from: translate(83vw, -110%) rotate(19deg);
+  --entry-to: translate(105vw, -115%) rotate(15deg);
+  --entry-delay: 90ms;
+  top: -25%;
+  left: 45%;
+  width: 22%;
+  height: 150%;
+  background: var(--entry-grain), #78343a;
+  clip-path: polygon(4% 0, 98% 0, 94% 17%, 100% 31%, 93% 48%, 97% 68%, 92% 82%, 96% 100%, 2% 100%, 7% 78%, 0 64%, 5% 49%, 0 32%, 6% 14%);
+}
+
+.entry-print {
+  --entry-rest: rotate(-9deg);
+  --entry-from: translate(-90vw, 100%) rotate(-31deg);
+  --entry-to: translate(-95vw, 90%) rotate(-21deg);
+  --entry-delay: 115ms;
+  --entry-release: 20ms;
+  top: 31%;
+  left: 20%;
+  width: clamp(9rem, 32vw, 25rem);
+  aspect-ratio: 1.26;
+  padding: clamp(.32rem, 1vw, .7rem);
+  background: #f6e6c7;
+  box-shadow: .3rem .5rem 1.2rem #26160948;
+}
+
+.entry-print::before {
+  display: block;
+  height: 100%;
+  background: url("images/natal-pinheiro.webp") 85% center / cover no-repeat;
+  content: "";
+}
+
+.entry-print::after {
+  position: absolute;
+  top: -.6rem;
+  left: 31%;
+  width: 43%;
+  height: clamp(.9rem, 2.6vw, 1.5rem);
+  background: var(--entry-grain), #d0a469dc;
+  clip-path: polygon(0 11%, 100% 0, 94% 18%, 98% 37%, 95% 65%, 98% 91%, 0 100%, 5% 73%, 0 46%, 5% 25%);
+  content: "";
+  transform: rotate(11deg);
+}
+
 .gift-scene {
   --room-ink: #fff3df;
   --room-gold: #efcb90;
@@ -643,6 +724,33 @@ main:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])) .edition-tabs {
   object-position: left top;
 }
 
+.photo-group {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(.4rem, 2vw, 1.15rem);
+}
+
+.photo-group .album-print:nth-child(even) {
+  --photo-angle: 2deg;
+}
+
+.photo-group:has(> :nth-child(3)) {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+}
+
+.photo-group:has(> :nth-child(3)) > :first-child {
+  grid-row: span 2;
+}
+
+.photo-group:has(> :nth-child(3)) > :nth-child(n + 2) img,
+.photo-group:has(> :nth-child(3)) > img:nth-child(n + 2) {
+  max-height: min(12rem, 22svh);
+}
+
 .chapter-photo figcaption,
 .gift-reader figcaption {
   max-width: 49ch;
@@ -727,19 +835,55 @@ main:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])) .edition-tabs {
   background: #39271d;
 }
 
-.unwrap-inside::before,
-.unwrap-inside::after {
+.unwrap-inside::before {
   position: absolute;
-  inset: 13% 14%;
-  border: 1px solid #ad8958;
-  background: #caab7a;
+  inset: 6% 5%;
+  background: var(--paper-grain), #d2b186;
+  clip-path: polygon(1% 5%, 25% 0, 49% 4%, 78% 1%, 99% 4%, 97% 38%, 100% 78%, 98% 99%, 67% 96%, 35% 100%, 0 96%);
   content: "";
-  transform: rotate(6deg);
+  transform: rotate(2deg);
 }
 
-.unwrap-inside::after {
-  background: #f4dfb6;
-  transform: rotate(-4deg);
+.unwrap-heart {
+  position: absolute;
+  top: var(--heart-y);
+  left: var(--heart-x);
+  width: var(--heart-width);
+  aspect-ratio: 1;
+  background:
+    var(--paper-grain),
+    linear-gradient(91deg, #fff4e150 0 48%, transparent 50% 52%, #3f171d26 54%),
+    var(--heart-paper);
+  clip-path: polygon(50% 24%, 32% 9%, 19% 8%, 7% 18%, 3% 31%, 7% 47%, 19% 63%, 50% 94%, 80% 64%, 94% 46%, 98% 32%, 92% 18%, 81% 8%, 68% 10%);
+  transform: rotate(var(--heart-angle));
+}
+
+.unwrap-heart:nth-child(1) {
+  --heart-x: 16%; --heart-y: 7%; --heart-width: 20%; --heart-angle: -22deg; --heart-paper: #a64551;
+}
+
+.unwrap-heart:nth-child(2) {
+  --heart-x: 53%; --heart-y: 8%; --heart-width: 16%; --heart-angle: 18deg; --heart-paper: #f5d6bf;
+}
+
+.unwrap-heart:nth-child(3) {
+  --heart-x: 71%; --heart-y: 22%; --heart-width: 18%; --heart-angle: 29deg; --heart-paper: #883747;
+}
+
+.unwrap-heart:nth-child(4) {
+  --heart-x: 35%; --heart-y: 28%; --heart-width: 24%; --heart-angle: -10deg; --heart-paper: #bf626a;
+}
+
+.unwrap-heart:nth-child(5) {
+  --heart-x: 12%; --heart-y: 45%; --heart-width: 17%; --heart-angle: -27deg; --heart-paper: #f8e5c9;
+}
+
+.unwrap-heart:nth-child(6) {
+  --heart-x: 61%; --heart-y: 50%; --heart-width: 19%; --heart-angle: 14deg; --heart-paper: #d78486;
+}
+
+.unwrap-heart:nth-child(7) {
+  --heart-x: 35%; --heart-y: 62%; --heart-width: 16%; --heart-angle: 17deg; --heart-paper: #803343;
 }
 
 .unwrap-scrap {
@@ -774,11 +918,6 @@ main:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])) .edition-tabs {
   justify-items: center;
   align-content: start;
   gap: .65rem;
-}
-
-.unwrap-progress {
-  color: #edc98e;
-  font-size: .85rem;
 }
 
 .unwrap-tear[aria-disabled="true"] {
@@ -928,6 +1067,142 @@ body:has(:is(.gift-reader, .gift-unwrapping)[open]) {
   width: min(100% - 1.5rem, 44rem);
 }
 
+.gift-reader[data-kind="gabi-intro"] .gift-reader-navigation {
+  justify-content: flex-end;
+}
+
+.gabi-intro-note {
+  width: min(100%, 27rem);
+  margin: .65rem auto;
+  padding: clamp(1.15rem, 4vw, 2rem);
+  background: var(--paper-grain), #f0d9c7;
+  color: var(--paper-ink);
+  font: clamp(1.55rem, 3.6vw, 2.25rem)/1.24 var(--serif);
+  clip-path: polygon(0 2%, 27% 0, 57% 1%, 100% 0, 99% 53%, 100% 97%, 74% 96%, 49% 100%, 27% 98%, 0 100%);
+  transform: rotate(-1deg);
+}
+
+.yearbook-pairs {
+  width: min(100%, 21rem);
+  margin-inline: auto;
+  color: var(--paper-ink);
+}
+
+.yearbook-pairs > p {
+  font: clamp(1.1rem, 2.7vw, 1.38rem)/1.3 var(--serif);
+}
+
+.pair-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  padding: .85rem .2rem .5rem;
+}
+
+.pair-card {
+  display: grid;
+  min-height: 3.25rem;
+  aspect-ratio: 1.65;
+  place-items: center;
+  padding: .45rem;
+  border: 1px solid #633239;
+  background:
+    var(--paper-grain),
+    repeating-linear-gradient(45deg, transparent 0 .65rem, #f3d7b42e .7rem .78rem, transparent .82rem 1.28rem),
+    #813f49;
+  color: #923749;
+  box-shadow: .1rem .16rem .37rem #4227103b;
+  transform: rotate(-2deg);
+}
+
+.pair-card:nth-child(even) {
+  transform: rotate(2deg);
+}
+
+.pair-card[data-revealed] {
+  border-color: #aa885e;
+  background: var(--paper-grain), #faf0d9;
+}
+
+.pair-card[data-matched] {
+  border-color: #748050;
+  background: var(--paper-grain), #e6e8ca;
+  cursor: default;
+}
+
+.pair-card span {
+  display: none;
+  width: min(48%, 2.8rem);
+  aspect-ratio: 1;
+  background: currentColor;
+}
+
+.pair-card[data-revealed] span {
+  display: block;
+}
+
+.pair-card[data-symbol="heart"] span {
+  clip-path: polygon(50% 24%, 32% 9%, 19% 8%, 7% 18%, 3% 31%, 7% 47%, 19% 63%, 50% 94%, 80% 64%, 94% 46%, 98% 32%, 92% 18%, 81% 8%, 68% 10%);
+}
+
+.pair-card[data-symbol="star"] span {
+  background: #8d601e;
+  clip-path: polygon(50% 1%, 63% 35%, 99% 36%, 71% 58%, 80% 95%, 50% 73%, 19% 95%, 29% 58%, 1% 36%, 37% 35%);
+}
+
+.yearbook-pairs .pair-status {
+  min-height: 1.45em;
+  margin-top: .45rem;
+  color: var(--wine-dark);
+}
+
+.heart-envelopes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem;
+  padding: 1.1rem .1rem .65rem;
+}
+
+.heart-envelope {
+  position: relative;
+  display: grid;
+  min-height: 3.15rem;
+  aspect-ratio: 1.4;
+  place-items: center;
+  border: 1px solid #a57b52;
+  background: var(--paper-grain), #e0b989;
+  box-shadow: .1rem .16rem .35rem #42271039;
+  transform: rotate(-3deg);
+}
+
+.heart-envelope:nth-child(2) {
+  transform: rotate(3deg);
+}
+
+.heart-envelope::before {
+  position: absolute;
+  inset: 0;
+  background: #f7dfb7;
+  clip-path: polygon(0 0, 100% 0, 50% 72%);
+  content: "";
+}
+
+.heart-envelope[data-open]::before {
+  clip-path: polygon(0 58%, 50% 100%, 100% 58%, 100% 100%, 0 100%);
+}
+
+.heart-envelope[aria-disabled="true"] {
+  cursor: default;
+}
+
+.heart-envelope[data-heart][data-open] span {
+  width: 49%;
+  aspect-ratio: 1;
+  background: #9e4353;
+  clip-path: polygon(50% 24%, 32% 9%, 19% 8%, 7% 18%, 3% 31%, 7% 47%, 19% 63%, 50% 94%, 80% 64%, 94% 46%, 98% 32%, 92% 18%, 81% 8%, 68% 10%);
+  transform: translateY(-12%) rotate(-9deg);
+}
+
 #gift-reader-title:focus {
   outline: 0;
 }
@@ -965,7 +1240,7 @@ body:has(:is(.gift-reader, .gift-unwrapping)[open]) {
   transform: rotate(7deg);
 }
 
-.gift-reader[data-page="1"] .album-print::after {
+.gift-reader[data-page="1"] .album-print:first-child::after {
   position: absolute;
   bottom: -.7rem;
   left: -.72rem;
@@ -1157,7 +1432,7 @@ body:has(:is(.gift-reader, .gift-unwrapping)[open]) {
     grid-template-columns: minmax(12rem, 1fr) minmax(0, 1.18fr);
   }
 
-  .gift-reader[data-layout="reverse"] figure:has(figcaption:not(:empty)) .album-print {
+  .gift-reader[data-layout="reverse"] figure:has(figcaption:not(:empty)) > :is(.album-print, .photo-group) {
     grid-area: 1 / 2;
   }
 
@@ -1168,6 +1443,22 @@ body:has(:is(.gift-reader, .gift-unwrapping)[open]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .yearbook-entry[data-stage="cover"] .entry-layer {
+    animation: entry-cover .72s cubic-bezier(.2,.75,.29,1) var(--entry-delay, 0ms) both;
+  }
+
+  .yearbook-entry[data-stage="reveal"] .entry-layer {
+    animation: entry-reveal .88s cubic-bezier(.5,.04,.39,1) var(--entry-release, 0ms) both;
+  }
+
+  @keyframes entry-cover {
+    from { transform: var(--entry-from); }
+  }
+
+  @keyframes entry-reveal {
+    to { transform: var(--entry-to); }
+  }
+
   .scene-actions .gift-effects-toggle {
     display: inline-flex;
     align-items: center;
@@ -1227,6 +1518,18 @@ body:has(:is(.gift-reader, .gift-unwrapping)[open]) {
 
   .gift-reader[open]:not([data-kind="letter"]) .album-print {
     animation: room-reveal .3s ease-out both;
+  }
+
+  .gift-reader[open] .gabi-intro-note {
+    animation: room-reveal .3s ease-out both;
+  }
+
+  .pair-card[data-revealed] span {
+    animation: pair-turn .2s ease-out both;
+  }
+
+  @keyframes pair-turn {
+    from { opacity: 0; transform: scale(.72) rotate(-12deg); }
   }
 
   .gift-reader[open][data-kind="letter"] .dedication-paper {

@@ -3,39 +3,149 @@ const musicToggle = document.getElementById('music-toggle');
 const firstTrack = document.getElementById('bg-music');
 const secondTrack = document.getElementById('bg-music-alt');
 const yearbookTrack = document.getElementById('bg-music-2026');
+const gabiTrack = document.getElementById('bg-music-gabi');
+const daviTrack = document.getElementById('bg-music-davi');
+const chapterTracks = new Map([['gabi-2026', gabiTrack], ['davi-2026', daviTrack]]);
 const yearbookMusicToggles = document.querySelectorAll('.yearbook-music-toggle');
-yearbookTrack.volume = .5;
+const yearbookFadeMs = 1600;
+const yearbookTracks = new Map([yearbookTrack, ...chapterTracks.values()].map(track => {
+  track.volume = 0;
+  return [track, { gain: null, fadeFrame: 0, pauseTimer: 0 }];
+}));
 
 let selectedEdition;
 let activeTrack = firstTrack;
 let musicPreference = 'auto';
 let yearbookMusicEnabled = true;
+let yearbookChapterTrack = yearbookTrack;
+let yearbookTarget = null;
+let yearbookAudioContext = null;
 
 function syncMusicButton() {
   musicToggle.setAttribute('aria-pressed', String(!activeTrack.paused));
-  const label = yearbookTrack.paused ? 'Tocar música' : 'Pausar música';
+  const label = yearbookTarget && !yearbookTarget.paused ? 'Pausar música' : 'Tocar música';
   for (const toggle of yearbookMusicToggles) {
     toggle.textContent = label;
   }
 }
 
-function syncPlayback() {
-  let requestedTrack = null;
-  if (selectedEdition === tabs[0] && musicPreference === 'on') {
-    requestedTrack = activeTrack;
-  } else if (selectedEdition === tabs[1] && !yearbook.hidden && yearbookMusicEnabled) {
-    requestedTrack = yearbookTrack;
+function prepareYearbookAudio() {
+  // A página aberta como arquivo precisa usar a saída nativa do elemento de áudio.
+  if (location.protocol === 'file:') {
+    return;
   }
-  for (const track of [activeTrack, yearbookTrack]) {
-    if (track !== requestedTrack) {
+  const AudioContext = window.AudioContext ?? window.webkitAudioContext;
+  if (!yearbookAudioContext && AudioContext) {
+    yearbookAudioContext = new AudioContext();
+    for (const [track, mix] of yearbookTracks) {
+      const gainNode = yearbookAudioContext.createGain();
+      mix.gain = gainNode.gain;
+      mix.gain.value = 0;
+      const source = yearbookAudioContext.createMediaElementSource(track);
+      source.connect(gainNode);
+      gainNode.connect(yearbookAudioContext.destination);
+      track.volume = 1;
+    }
+  }
+  if (yearbookAudioContext?.state === 'suspended') {
+    yearbookAudioContext.resume().catch(() => {});
+  }
+}
+
+function fadeYearbookTrack(track, level, duration) {
+  const mix = yearbookTracks.get(track);
+  clearTimeout(mix.pauseTimer);
+  cancelAnimationFrame(mix.fadeFrame);
+
+  if (mix.gain) {
+    const now = yearbookAudioContext.currentTime;
+    if (mix.gain.cancelAndHoldAtTime) {
+      mix.gain.cancelAndHoldAtTime(now);
+    } else {
+      const current = mix.gain.value;
+      mix.gain.cancelScheduledValues(now);
+      mix.gain.setValueAtTime(current, now);
+    }
+    if (duration) {
+      mix.gain.linearRampToValueAtTime(level, now + duration / 1000);
+    } else {
+      mix.gain.setValueAtTime(level, now);
+    }
+  } else if (duration) {
+    const initial = track.volume;
+    const started = performance.now();
+    const fade = now => {
+      const progress = Math.max(0, Math.min((now - started) / duration, 1));
+      track.volume = initial + (level - initial) * progress;
+      if (progress < 1) {
+        mix.fadeFrame = requestAnimationFrame(fade);
+      }
+    };
+    mix.fadeFrame = requestAnimationFrame(fade);
+  } else {
+    track.volume = level;
+  }
+
+  if (level === 0) {
+    if (duration) {
+      mix.pauseTimer = setTimeout(() => track.pause(), duration);
+    } else {
       track.pause();
     }
   }
-  requestedTrack?.play().catch(syncMusicButton);
+}
+
+function syncYearbookPlayback(requested, stopImmediately) {
+  if (!stopImmediately && requested === yearbookTarget && (!requested || !requested.paused)) {
+    return;
+  }
+  yearbookTarget = requested;
+
+  if (!requested) {
+    for (const track of yearbookTracks.keys()) {
+      fadeYearbookTrack(track, 0, stopImmediately ? 0 : yearbookFadeMs);
+    }
+    return;
+  }
+
+  prepareYearbookAudio();
+  clearTimeout(yearbookTracks.get(requested).pauseTimer);
+  requested.play().then(() => {
+    if (yearbookTarget === requested) {
+      for (const track of yearbookTracks.keys()) {
+        fadeYearbookTrack(track, track === requested ? .5 : 0, yearbookFadeMs);
+      }
+    }
+  }).catch(() => {
+    if (yearbookTarget === requested && requested.paused) {
+      for (const track of yearbookTracks.keys()) {
+        fadeYearbookTrack(track, 0, yearbookFadeMs);
+      }
+    }
+    syncMusicButton();
+  });
+}
+
+function syncPlayback() {
+  const inYearbook = selectedEdition === tabs[1] && (!yearbook.hidden || !yearbookEntry.hidden);
+  syncYearbookPlayback(inYearbook && yearbookMusicEnabled ? yearbookChapterTrack : null, !inYearbook);
+
+  if (selectedEdition === tabs[0] && musicPreference === 'on') {
+    activeTrack.play().catch(syncMusicButton);
+  } else {
+    activeTrack.pause();
+  }
   syncMusicButton();
 }
 
-for (const track of [firstTrack, secondTrack, yearbookTrack]) {
+function setYearbookChapterTrack(track) {
+  if (track !== yearbookChapterTrack) {
+    yearbookChapterTrack = track;
+    syncPlayback();
+  }
+}
+
+for (const track of [firstTrack, secondTrack, ...yearbookTracks.keys()]) {
   track.addEventListener('play', syncMusicButton);
   track.addEventListener('pause', syncMusicButton);
   track.addEventListener('error', syncMusicButton);
@@ -48,7 +158,7 @@ musicToggle.addEventListener('click', () => {
 
 for (const toggle of yearbookMusicToggles) {
   toggle.addEventListener('click', () => {
-    yearbookMusicEnabled = yearbookTrack.paused;
+    yearbookMusicEnabled = !yearbookTarget || yearbookTarget.paused;
     syncPlayback();
   });
 }
@@ -109,14 +219,21 @@ tabs.forEach((tab, index) => {
 
 const memories = document.getElementById('memories');
 const yearbook = document.getElementById('memories-2026');
+const yearbookEntry = document.getElementById('yearbook-entry');
+const entrySound = document.getElementById('yearbook-entry-sound');
+const roomMotion = matchMedia('(prefers-reduced-motion: no-preference)');
 
-function setupEditionAccess(lock, content, password, onOpen) {
+function setupEditionAccess(lock, content, password, transition) {
   const form = lock.querySelector('form');
   const passwordInput = form.querySelector('input[type="password"]');
   const passwordError = form.querySelector('.form-error');
+  let opening = false;
 
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (opening) {
+      return;
+    }
     if (passwordInput.value.trim() !== password) {
       passwordError.textContent = 'Senha incorreta. Tente novamente.';
       passwordInput.setAttribute('aria-invalid', 'true');
@@ -125,11 +242,20 @@ function setupEditionAccess(lock, content, password, onOpen) {
       return;
     }
 
+    opening = true;
     passwordInput.value = '';
-    lock.hidden = true;
-    content.hidden = false;
-    content.querySelector('h2').focus();
-    onOpen?.();
+    const reveal = () => {
+      lock.hidden = true;
+      content.hidden = false;
+    };
+    if (transition) {
+      await transition(reveal);
+    } else {
+      reveal();
+    }
+    if (!content.closest('[hidden]')) {
+      content.querySelector('h2').focus();
+    }
   });
 
   passwordInput.addEventListener('input', () => {
@@ -138,8 +264,39 @@ function setupEditionAccess(lock, content, password, onOpen) {
   });
 }
 
+async function enterYearbook(reveal) {
+  if (!roomMotion.matches) {
+    reveal();
+    syncPlayback();
+    return;
+  }
+
+  const main = yearbook.closest('main');
+  const playStage = stage => {
+    yearbookEntry.dataset.stage = stage;
+    return Promise.allSettled(yearbookEntry.getAnimations({ subtree: true }).map(animation => animation.finished));
+  };
+
+  yearbookEntry.hidden = false;
+  main.inert = true;
+  entrySound.play().catch(() => {});
+  syncPlayback();
+  try {
+    await playStage('cover');
+    reveal();
+    if (selectedEdition === tabs[1]) {
+      window.scrollTo(0, 0);
+    }
+    await playStage('reveal');
+  } finally {
+    yearbookEntry.hidden = true;
+    delete yearbookEntry.dataset.stage;
+    main.inert = false;
+  }
+}
+
 setupEditionAccess(document.getElementById('edition-lock'), memories, '2025');
-setupEditionAccess(document.getElementById('edition-lock-2026'), yearbook, '2026', syncPlayback);
+setupEditionAccess(document.getElementById('edition-lock-2026'), yearbook, '2026', enterYearbook);
 
 const scene = yearbook.querySelector('.gift-scene');
 const sceneTitle = document.getElementById('scene-title');
@@ -161,7 +318,7 @@ const unwrapping = document.getElementById('gift-unwrapping');
 const wrappingScraps = [...unwrapping.querySelectorAll('.unwrap-scrap')];
 const wrappingRibbon = unwrapping.querySelector('.unwrap-ribbon');
 const tearButton = unwrapping.querySelector('.unwrap-tear');
-const tearProgress = unwrapping.querySelector('.unwrap-progress');
+const paperTear = document.getElementById('paper-tear-sound');
 const reader = document.getElementById('gift-reader');
 const readerTitle = document.getElementById('gift-reader-title');
 const readerContent = reader.querySelector('.gift-reader-content');
@@ -170,8 +327,10 @@ const readerNavigation = reader.querySelector('.gift-reader-navigation');
 const readerPrevious = reader.querySelector('.gift-reader-previous');
 const readerNext = reader.querySelector('.gift-reader-next');
 const readerReturn = reader.querySelector('.gift-reader-footer button');
+const gabiIntro = document.getElementById('gabi-intro-2026');
+const gabiInterlude = document.getElementById('gabi-interlude-2026');
+const daviInterlude = document.getElementById('davi-interlude-2026');
 const dedication = document.getElementById('dedication-2026');
-const roomMotion = matchMedia('(prefers-reduced-motion: no-preference)');
 
 // Coordinates on the 1536 × 1024 room photograph, aligned with existing bulbs.
 const treeBulbPositions = [
@@ -229,6 +388,8 @@ const photos = [...archive.querySelectorAll('.chapter-photo')].map(entry => {
 
 let seenPhotos = 0;
 let currentPhoto = 0;
+let gabiInterludeDone = false;
+let daviInterludeDone = false;
 let tornParts = 0;
 let tearingPaper = false;
 let letterOpened = false;
@@ -284,7 +445,15 @@ function showPhoto(index) {
   seenPhotos = Math.max(seenPhotos, index + 1);
   const { entry, chapter, figure } = photos[index];
   const print = document.createElement('figure');
-  print.append(mountPrint(figure.querySelector('img').cloneNode(true)));
+  const prints = [...figure.querySelectorAll('img')].map(image => mountPrint(image.cloneNode(true)));
+  if (prints.length > 1) {
+    const group = document.createElement('div');
+    group.className = 'photo-group';
+    group.append(...prints);
+    print.append(group);
+  } else {
+    print.append(...prints);
+  }
   const caption = figure.querySelector('figcaption');
   if (caption) {
     print.append(caption.cloneNode(true));
@@ -299,15 +468,18 @@ function showPhoto(index) {
   reader.dataset.page = index + 1;
   reader.dataset.layout = index % 2 ? 'reverse' : 'normal';
   readerTitle.textContent = chapter.querySelector('h3').textContent;
-  readerPosition.textContent = 'Foto ' + (index + 1) + ' de ' + photos.length;
+  readerPosition.textContent = 'Página ' + (index + 1) + ' de ' + photos.length;
   readerPosition.hidden = false;
   readerNavigation.hidden = false;
   readerReturn.form.hidden = true;
+  readerPrevious.hidden = false;
   readerPrevious.disabled = index === 0;
+  readerPrevious.textContent = 'Anterior';
   readerNext.textContent = isLast ? 'Ver envelope' : 'Próxima foto';
   readerContent.replaceChildren(print);
   readerContent.scrollTop = 0;
   renderRoom();
+  setYearbookChapterTrack(chapterTracks.get(chapter.id) ?? yearbookTrack);
 
   if (readerPrevious.disabled && previousFocused) {
     readerNext.focus();
@@ -316,7 +488,21 @@ function showPhoto(index) {
 
 function openAlbum() {
   readerOpener = sceneObject;
-  showPhoto(currentPhoto);
+  if (seenPhotos === 0 && photos[0].chapter.id === 'gabi-2026') {
+    reader.dataset.kind = 'gabi-intro';
+    reader.dataset.chapter = 'gabi';
+    readerTitle.textContent = 'Gabi';
+    readerPosition.hidden = true;
+    readerNavigation.hidden = false;
+    readerPrevious.hidden = true;
+    readerReturn.form.hidden = true;
+    readerNext.textContent = 'Ver primeira foto';
+    readerContent.replaceChildren(gabiIntro.content.cloneNode(true));
+    readerContent.scrollTop = 0;
+    setYearbookChapterTrack(gabiTrack);
+  } else {
+    showPhoto(currentPhoto);
+  }
   reader.showModal();
   readerTitle.focus();
 }
@@ -346,10 +532,113 @@ function openDedication(opener) {
   readerTitle.focus();
 }
 
+function setupPairBoard(board, status) {
+  const cards = [...board.querySelectorAll('.pair-card')];
+  let firstCard = null;
+  let checking = false;
+  let matches = 0;
+
+  function turn(card, open, matched = false) {
+    const number = cards.indexOf(card) + 1;
+    const symbol = card.dataset.symbol === 'heart' ? 'coração' : 'estrela';
+    card.toggleAttribute('data-revealed', open);
+    card.toggleAttribute('data-matched', matched);
+    card.setAttribute('aria-label', 'Carta ' + number + ', ' + (open ? symbol : 'fechada') + (matched ? ', par encontrado' : ''));
+    if (matched) {
+      card.setAttribute('aria-disabled', 'true');
+    }
+  }
+
+  board.addEventListener('click', async event => {
+    const card = event.target.closest('.pair-card');
+    if (!card || card.hasAttribute('data-revealed') || checking) {
+      return;
+    }
+    turn(card, true);
+    if (!firstCard) {
+      firstCard = card;
+      return;
+    }
+
+    const previous = firstCard;
+    firstCard = null;
+    if (previous.dataset.symbol === card.dataset.symbol) {
+      turn(previous, true, true);
+      turn(card, true, true);
+      matches += 1;
+      status.textContent = matches === 2 ? 'Dois pares! Agora é a vez do Davi.' : 'Um par! Falta mais um.';
+      if (matches === 2) {
+        readerNext.textContent = 'Ir para o Davi';
+        readerNext.focus();
+      }
+    } else {
+      checking = true;
+      status.textContent = 'Ainda não. Tente outro par.';
+      await new Promise(resolve => setTimeout(resolve, 650));
+      turn(previous, false);
+      turn(card, false);
+      checking = false;
+    }
+  });
+}
+
+function showInterlude({ game, chapter, title, nextLabel }) {
+  reader.dataset.kind = chapter + '-interlude';
+  reader.dataset.chapter = chapter;
+  delete reader.dataset.page;
+  readerTitle.textContent = title;
+  readerPosition.hidden = true;
+  readerPrevious.disabled = false;
+  readerPrevious.textContent = 'Voltar à Gabi';
+  readerNext.textContent = nextLabel;
+  readerContent.replaceChildren(game);
+  readerContent.scrollTop = 0;
+  readerTitle.focus();
+}
+
+function showGabiInterlude() {
+  const game = gabiInterlude.content.cloneNode(true);
+  const envelopes = [...game.querySelectorAll('.heart-envelope')];
+  const status = game.querySelector('.pair-status');
+  for (const [index, envelope] of envelopes.entries()) {
+    envelope.addEventListener('click', () => {
+      if (envelope.hasAttribute('aria-disabled')) {
+        return;
+      }
+      const found = envelope.hasAttribute('data-heart');
+      envelope.setAttribute('data-open', '');
+      envelope.setAttribute('aria-disabled', 'true');
+      envelope.setAttribute('aria-label', 'Envelope ' + (index + 1) + (found ? ', coração encontrado' : ', vazio'));
+      status.textContent = found ? 'Achou o coração, vidoca!' : 'Esse envelope está vazio. Tenta outro!';
+      if (found) {
+        for (const other of envelopes) {
+          other.setAttribute('aria-disabled', 'true');
+        }
+        readerNext.textContent = 'Continuar álbum';
+        readerNext.focus();
+      }
+    });
+  }
+  showInterlude({ game, chapter: 'gabi', title: 'Cadê o coração?', nextLabel: 'Pular jogo' });
+}
+
+function showDaviInterlude() {
+  const game = daviInterlude.content.cloneNode(true);
+  setupPairBoard(game.querySelector('.pair-board'), game.querySelector('.pair-status'));
+  showInterlude({ game, chapter: 'davi', title: 'Pares de Natal', nextLabel: 'Pular para o Davi' });
+}
+
 function movePhoto(step) {
   const nextPhoto = currentPhoto + step;
   if (nextPhoto >= 0 && nextPhoto < photos.length) {
-    showPhoto(nextPhoto);
+    if (step > 0 && !gabiInterludeDone && photos[currentPhoto].entry.dataset.interlude === 'gabi') {
+      showGabiInterlude();
+    } else if (step > 0 && !daviInterludeDone &&
+        photos[currentPhoto].chapter.id === 'gabi-2026' && photos[nextPhoto].chapter.id === 'davi-2026') {
+      showDaviInterlude();
+    } else {
+      showPhoto(nextPhoto);
+    }
   }
 }
 
@@ -373,8 +662,7 @@ function renderUnwrapping() {
     scrap.hidden = index < tornParts;
   });
   wrappingRibbon.hidden = tornParts > 0;
-  tearProgress.textContent = tornParts + ' de ' + wrappingScraps.length + ' partes rasgadas';
-  tearButton.textContent = tearLabels[tornParts] ?? 'Abrir álbum';
+  tearButton.textContent = tearLabels[tornParts] ?? 'Abrindo o álbum…';
 }
 
 tearButton.addEventListener('click', async () => {
@@ -386,6 +674,10 @@ tearButton.addEventListener('click', async () => {
   if (tornParts === 0) {
     pieces.push(wrappingRibbon);
   }
+
+  paperTear.currentTime = 0;
+  paperTear.playbackRate = .94 + tornParts * .07;
+  paperTear.play().catch(() => {});
 
   tornParts += 1;
   tearingPaper = true;
@@ -400,13 +692,15 @@ tearButton.addEventListener('click', async () => {
   for (const piece of pieces) {
     piece.classList.remove('is-tearing');
   }
+  if (tornParts === wrappingScraps.length && unwrapping.open) {
+    await new Promise(resolve => setTimeout(resolve, 850));
+    if (unwrapping.open) {
+      unwrapping.close();
+      openAlbum();
+    }
+  }
   tearingPaper = false;
   tearButton.removeAttribute('aria-disabled');
-
-  if (tornParts === wrappingScraps.length && unwrapping.open) {
-    unwrapping.close();
-    openAlbum();
-  }
 });
 
 unwrapping.addEventListener('close', () => {
@@ -482,9 +776,26 @@ archiveToggle.addEventListener('click', () => toggleArchive(archive.hidden));
 archive.querySelector('.archive-back').addEventListener('click', () => toggleArchive(false));
 archiveLetter.addEventListener('click', () => openDedication(archiveLetter));
 
-readerPrevious.addEventListener('click', () => movePhoto(-1));
+readerPrevious.addEventListener('click', () => {
+  if (reader.dataset.kind === 'davi-interlude' || reader.dataset.kind === 'gabi-interlude') {
+    showPhoto(currentPhoto);
+  } else {
+    movePhoto(-1);
+  }
+});
 readerNext.addEventListener('click', () => {
-  if (currentPhoto === photos.length - 1) {
+  if (reader.dataset.kind === 'gabi-intro') {
+    showPhoto(0);
+    readerTitle.focus();
+  } else if (reader.dataset.kind === 'davi-interlude' || reader.dataset.kind === 'gabi-interlude') {
+    if (reader.dataset.kind === 'gabi-interlude') {
+      gabiInterludeDone = true;
+    } else {
+      daviInterludeDone = true;
+    }
+    movePhoto(1);
+    readerTitle.focus();
+  } else if (currentPhoto === photos.length - 1) {
     reader.close();
   } else {
     movePhoto(1);
@@ -492,14 +803,14 @@ readerNext.addEventListener('click', () => {
 });
 
 reader.addEventListener('keydown', event => {
-  if (reader.dataset.kind !== 'letter' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+  if (!readerPosition.hidden && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
     event.preventDefault();
     movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
   }
 });
 
 readerContent.addEventListener('touchstart', event => {
-  photoSwipe = reader.dataset.kind === 'letter' || event.touches.length !== 1
+  photoSwipe = readerPosition.hidden || event.touches.length !== 1
     ? null
     : { x: event.touches[0].clientX, y: event.touches[0].clientY };
 }, { passive: true });
@@ -551,6 +862,7 @@ sceneObject.addEventListener('lostpointercapture', () => {
 
 reader.addEventListener('close', () => {
   const previousChapter = scene.dataset.chapter;
+  setYearbookChapterTrack(yearbookTrack);
   readerContent.replaceChildren();
   renderRoom();
   if (readerOpener === archiveLetter) {
