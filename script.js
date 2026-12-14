@@ -355,8 +355,12 @@ const sceneInstruction = scene.querySelector('.scene-instruction');
 const sceneObject = scene.querySelector('.scene-object');
 const objectLabel = sceneObject.querySelector('.scene-object-label');
 const giftWrap = sceneObject.querySelector('.gift-wrap');
+const giftAlbum = sceneObject.querySelector('.gift-album');
 const giftSnow = giftWrap.querySelector('.gift-snow');
 const envelope = sceneObject.querySelector('.gift-envelope');
+const completeActions = scene.querySelector('.scene-complete-actions');
+const completeLetterButton = completeActions.querySelector('.scene-complete-letter');
+const completeArchiveButton = completeActions.querySelector('.scene-complete-archive');
 const giftLights = scene.querySelector('.gift-lights');
 const treeLights = scene.querySelector('.scene-tree-lights');
 const ambientLights = scene.querySelector('.tree-ambient-lights');
@@ -366,6 +370,9 @@ const archiveToggle = scene.querySelector('.gift-archive-toggle');
 const archive = document.getElementById('yearbook-archive');
 const archiveLetter = archive.querySelector('.archive-letter');
 const unwrapping = document.getElementById('gift-unwrapping');
+const unwrapBox = unwrapping.querySelector('.unwrap-box');
+const unwrapHint = unwrapping.querySelector('.unwrap-hint');
+const unwrapSteps = [...unwrapping.querySelectorAll('.unwrap-steps li')];
 const wrappingScraps = [...unwrapping.querySelectorAll('.unwrap-scrap')];
 const wrappingRibbon = unwrapping.querySelector('.unwrap-ribbon');
 const tearButton = unwrapping.querySelector('.unwrap-tear');
@@ -414,10 +421,21 @@ flakePositions.forEach((position, index) => {
   giftSnow.append(flake);
 });
 
-const photos = [...archive.querySelectorAll('.chapter-photo')].map(entry => {
+// 26 unique coordinates on the 1536 × 1024 room photo (1 per unlocked memory, rising up the tree).
+const progressTreePositions = [
+  [885, 685], [1015, 710], [1165, 730], [1310, 695], [1395, 650],
+  [945, 625], [1085, 645], [1255, 620], [1355, 575], [860, 565],
+  [995, 545], [1135, 560], [1275, 520], [1375, 480], [925, 470],
+  [1065, 465], [1215, 440], [1325, 395], [990, 385], [1120, 370],
+  [1255, 325], [1045, 295], [1185, 265], [1095, 215], [1165, 145],
+  [1142, 62],
+];
+
+const photos = [...archive.querySelectorAll('.chapter-photo')].map((entry, photoIndex) => {
   const light = document.createElement('li');
   const bulb = document.createElement('span');
   const treeLight = document.createElement('span');
+  const [treeX, treeY] = progressTreePositions[photoIndex % progressTreePositions.length];
 
   bulb.className = 'gift-bulb';
   light.append(bulb);
@@ -426,6 +444,9 @@ const photos = [...archive.querySelectorAll('.chapter-photo')].map(entry => {
     led.className = 'gift-bulb gift-led';
     light.append(led);
   }
+  treeLight.style.left = (100 * treeX / 1536) + '%';
+  treeLight.style.top = (100 * treeY / 1024) + '%';
+  treeLight.style.setProperty('--tree-light-delay', -((photoIndex * .23) % 1.8) + 's');
   giftLights.append(light);
   treeLights.append(treeLight);
 
@@ -451,6 +472,7 @@ let photoSwipe = null;
 
 function renderRoom() {
   const albumFinished = seenPhotos === photos.length;
+  const albumInProgress = !albumFinished && (seenPhotos > 0 || tornParts === wrappingScraps.length);
   const chapter = albumFinished ? null : photos[currentPhoto].chapter;
   const nextChapter = chapter ? chapter.id.replace('-2026', '') : letterOpened ? 'complete' : 'envelope';
   const changedChapter = scene.dataset.chapter !== nextChapter;
@@ -459,11 +481,13 @@ function renderRoom() {
   sceneInstruction.hidden = seenPhotos !== 0;
   sceneObject.hidden = letterOpened;
   sceneObject.disabled = false;
-  giftWrap.hidden = seenPhotos !== 0 || tornParts === wrappingScraps.length;
-  envelope.hidden = !albumFinished;
+  giftWrap.hidden = albumFinished || albumInProgress;
+  giftAlbum.hidden = !albumInProgress;
+  envelope.hidden = !albumFinished || letterOpened;
+  completeActions.hidden = !letterOpened;
   if (albumFinished) {
     objectLabel.textContent = 'Abrir dedicatória';
-  } else if (seenPhotos || tornParts === wrappingScraps.length) {
+  } else if (albumInProgress) {
     objectLabel.textContent = 'Continuar álbum';
   } else {
     objectLabel.textContent = tornParts ? 'Continuar desembrulho' : 'Abrir presente';
@@ -740,14 +764,24 @@ function bringGiftForward() {
 const tearLabels = ['Rasgar o papel', 'Rasgar mais', 'Rasgar a última parte'];
 
 function renderUnwrapping() {
+  const revealed = tornParts === wrappingScraps.length;
   wrappingScraps.forEach((scrap, index) => {
     scrap.hidden = index < tornParts;
   });
+  unwrapSteps.forEach((step, index) => {
+    step.toggleAttribute('data-done', index < tornParts);
+  });
   wrappingRibbon.hidden = tornParts > 0;
-  tearButton.textContent = tearLabels[tornParts] ?? 'Abrindo o álbum…';
+  unwrapping.dataset.torn = String(tornParts);
+  unwrapping.toggleAttribute('data-revealed', revealed);
+  unwrapHint.hidden = revealed;
+  const label = tearLabels[tornParts] ?? 'Abrindo o álbum…';
+  tearButton.textContent = label;
+  unwrapBox.setAttribute('aria-label', label);
+  unwrapBox.setAttribute('aria-disabled', String(revealed));
 }
 
-tearButton.addEventListener('click', async () => {
+async function tearNextScrap() {
   if (!unwrapping.open || tearingPaper || tornParts === wrappingScraps.length) {
     return;
   }
@@ -764,6 +798,7 @@ tearButton.addEventListener('click', async () => {
   tornParts += 1;
   tearingPaper = true;
   tearButton.setAttribute('aria-disabled', 'true');
+  unwrapBox.setAttribute('aria-disabled', 'true');
   for (const piece of pieces) {
     piece.classList.add('is-tearing');
   }
@@ -782,7 +817,62 @@ tearButton.addEventListener('click', async () => {
     }
   }
   tearingPaper = false;
-  tearButton.removeAttribute('aria-disabled');
+  if (tornParts < wrappingScraps.length) {
+    tearButton.removeAttribute('aria-disabled');
+    unwrapBox.removeAttribute('aria-disabled');
+  }
+}
+
+tearButton.addEventListener('click', tearNextScrap);
+
+let unwrapDrag = null;
+let unwrapDragged = false;
+
+unwrapBox.addEventListener('click', () => {
+  if (unwrapDragged) {
+    unwrapDragged = false;
+    return;
+  }
+  tearNextScrap();
+});
+
+unwrapBox.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    tearNextScrap();
+  }
+});
+
+unwrapBox.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || tearingPaper || tornParts === wrappingScraps.length) {
+    return;
+  }
+  unwrapDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  unwrapDragged = false;
+  unwrapBox.setPointerCapture(event.pointerId);
+});
+
+unwrapBox.addEventListener('pointermove', event => {
+  if (unwrapDrag?.id !== event.pointerId) {
+    return;
+  }
+  const dx = event.clientX - unwrapDrag.x;
+  const dy = event.clientY - unwrapDrag.y;
+  if (Math.hypot(dx, dy) >= 26) {
+    unwrapDrag = null;
+    unwrapDragged = true;
+    tearNextScrap();
+  }
+});
+
+unwrapBox.addEventListener('pointerup', event => {
+  if (unwrapDrag?.id === event.pointerId) {
+    unwrapDrag = null;
+  }
+});
+
+unwrapBox.addEventListener('lostpointercapture', () => {
+  unwrapDrag = null;
 });
 
 unwrapping.addEventListener('close', () => {
@@ -857,6 +947,8 @@ effectsToggle.addEventListener('click', () => {
 archiveToggle.addEventListener('click', () => toggleArchive(archive.hidden));
 archive.querySelector('.archive-back').addEventListener('click', () => toggleArchive(false));
 archiveLetter.addEventListener('click', () => openDedication(archiveLetter));
+completeLetterButton.addEventListener('click', () => openDedication(completeLetterButton));
+completeArchiveButton.addEventListener('click', () => toggleArchive(true));
 
 readerPrevious.addEventListener('click', () => {
   if (reader.dataset.kind === 'davi-interlude' || reader.dataset.kind === 'gabi-interlude') {
@@ -963,6 +1055,8 @@ reader.addEventListener('close', () => {
   renderRoom();
   if (readerOpener === archiveLetter) {
     archiveLetter.focus();
+  } else if (readerOpener === completeLetterButton && !completeLetterButton.closest('[hidden]')) {
+    completeLetterButton.focus();
   } else if (sceneObject.hidden || scene.dataset.chapter !== previousChapter) {
     sceneTitle.focus();
   } else {

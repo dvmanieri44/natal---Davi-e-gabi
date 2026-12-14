@@ -179,6 +179,39 @@
           </form>
         </div>
         <div id="memories-2026" class="yearbook" hidden>
+          <svg class="yearbook-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="bow-velvet-left" x1="15%" y1="10%" x2="88%" y2="90%">
+                <stop offset="0%" stop-color="#9c3849"/>
+                <stop offset="34%" stop-color="#762130"/>
+                <stop offset="72%" stop-color="#561420"/>
+                <stop offset="100%" stop-color="#360a13"/>
+              </linearGradient>
+              <linearGradient id="bow-velvet-right" x1="85%" y1="10%" x2="12%" y2="90%">
+                <stop offset="0%" stop-color="#9e3a4b"/>
+                <stop offset="36%" stop-color="#74202e"/>
+                <stop offset="74%" stop-color="#53131f"/>
+                <stop offset="100%" stop-color="#340a12"/>
+              </linearGradient>
+              <linearGradient id="bow-velvet-inner" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#22050b"/>
+                <stop offset="55%" stop-color="#43101a"/>
+                <stop offset="100%" stop-color="#5d1a26"/>
+              </linearGradient>
+              <linearGradient id="bow-velvet-tail" x1="20%" y1="0%" x2="80%" y2="100%">
+                <stop offset="0%" stop-color="#410e17"/>
+                <stop offset="30%" stop-color="#7c2534"/>
+                <stop offset="68%" stop-color="#601825"/>
+                <stop offset="100%" stop-color="#3f0d16"/>
+              </linearGradient>
+              <radialGradient id="bow-velvet-knot" cx="38%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#ad4556"/>
+                <stop offset="42%" stop-color="#752130"/>
+                <stop offset="82%" stop-color="#4b111c"/>
+                <stop offset="100%" stop-color="#2e0810"/>
+              </radialGradient>
+            </defs>
+          </svg>
           <section class="gift-scene" data-chapter="gabi" aria-labelledby="scene-title">
             <div class="scene-print" aria-hidden="true">
               <div class="scene-art">
@@ -206,15 +239,52 @@
                   <span class="gift-wrap" aria-hidden="true">
                     <span class="gift-paper gift-paper-left"></span>
                     <span class="gift-paper gift-paper-right"></span>
-                    <span class="gift-ribbon"><span class="gift-bow"></span></span>
+                    <span class="gift-ribbon">
+                      <span class="gift-bow">
+                        <svg class="gift-bow-svg" viewBox="0 0 240 165" aria-hidden="true" focusable="false">
+                          <g fill="#1c0609" opacity=".36" transform="translate(2, 6)">
+                            <path d="M114 78 C96 104 78 130 58 152 L75 141 L87 154 C101 131 112 106 121 82 Z"/>
+                            <path d="M126 78 C144 104 162 132 182 154 L165 143 L153 155 C139 132 128 106 119 82 Z"/>
+                            <path d="M116 68 C89 24 44 12 30 42 C18 68 38 104 82 95 C98 92 108 84 115 78 Z"/>
+                            <path d="M124 68 C151 24 196 14 210 44 C222 70 202 105 158 96 C142 92 132 84 125 78 Z"/>
+                          </g>
+                          <path d="M114 78 C96 104 78 130 58 152 L75 141 L87 154 C101 131 112 106 121 82 Z" fill="url(#bow-velvet-tail)"/>
+                          <path d="M126 78 C144 104 162 132 182 154 L165 143 L153 155 C139 132 128 106 119 82 Z" fill="url(#bow-velvet-tail)"/>
+                          <path d="M116 68 C89 24 44 12 30 42 C18 68 38 104 82 95 C98 92 108 84 115 78 Z" fill="url(#bow-velvet-left)"/>
+                          <path d="M108 73 C88 45 58 37 49 55 C43 68 56 85 83 82 C95 80 103 77 109 74 Z" fill="url(#bow-velvet-inner)"/>
+                          <path d="M124 68 C151 24 196 14 210 44 C222 70 202 105 158 96 C142 92 132 84 125 78 Z" fill="url(#bow-velvet-right)"/>
+                          <path d="M132 73 C152 46 182 38 191 56 C197 69 184 86 157 83 C145 81 137 77 131 74 Z" fill="url(#bow-velvet-inner)"/>
+                          <path d="M40 36 C55 24 85 33 108 62 M200 38 C185 26 155 34 132 62" fill="none" stroke="#d57b8a" stroke-opacity=".26" stroke-width="2.2" stroke-linecap="round"/>
+                          <rect x="103" y="57" width="34" height="33" rx="13" fill="url(#bow-velvet-knot)" stroke="#320911" stroke-opacity=".45" stroke-width="1.2"/>
+                          <path d="M109 64 C115 60 125 60 131 64" fill="none" stroke="#e492a0" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                      </span>
+                    </span>
                     <span class="gift-snow"></span>
                   </span>
+                  <span class="gift-album" aria-hidden="true" hidden>
+                    <span class="album-cover"></span>
+                    <span class="album-spread">
+                      <span class="album-leaf album-leaf-left">
+                        <span class="album-mini-photo"></span>
+                      </span>
+                      <span class="album-leaf album-leaf-right">
+                        <span class="album-mini-lines"></span>
+                      </span>
+                      <span class="album-bookmark"></span>
+                    </span>
+                  </span>
                   <span class="gift-envelope" aria-hidden="true" hidden>
+                    <span class="envelope-pocket"></span>
                     <span class="envelope-flap"></span>
-                    <span class="envelope-seal">G</span>
+                    <span class="envelope-seal"><span>G</span></span>
                   </span>
                   <span class="scene-object-label">Abrir presente</span>
                 </button>
+                <div class="scene-complete-actions" hidden>
+                  <button class="scene-complete-letter" type="button" aria-haspopup="dialog">Reler dedicatória</button>
+                  <button class="scene-complete-archive" type="button">Rever fotos</button>
+                </div>
               </div>
             </div>
           </section>
@@ -421,23 +491,52 @@
           <dialog id="gift-unwrapping" class="gift-unwrapping" aria-labelledby="unwrap-title">
             <div class="unwrap-body">
               <h2 id="unwrap-title">Desembrulhe o presente</h2>
-              <div class="unwrap-box" aria-hidden="true">
-                <span class="unwrap-inside">
-                  <span class="unwrap-heart"></span>
-                  <span class="unwrap-heart"></span>
-                  <span class="unwrap-heart"></span>
-                  <span class="unwrap-heart"></span>
-                  <span class="unwrap-heart"></span>
-                  <span class="unwrap-heart"></span>
-                  <span class="unwrap-heart"></span>
-                </span>
-                <span class="unwrap-scrap unwrap-scrap-top"></span>
-                <span class="unwrap-scrap unwrap-scrap-right"></span>
-                <span class="unwrap-scrap unwrap-scrap-left"></span>
-                <span class="gift-ribbon unwrap-ribbon"><span class="gift-bow"></span></span>
+              <div class="unwrap-stage">
+                <div class="unwrap-box" role="button" tabindex="0" aria-label="Rasgar o papel do presente">
+                  <span class="unwrap-inside" aria-hidden="true">
+                    <span class="unwrap-lining"></span>
+                    <span class="unwrap-heart"></span>
+                    <span class="unwrap-heart"></span>
+                    <span class="unwrap-heart"></span>
+                    <span class="unwrap-heart"></span>
+                    <span class="unwrap-heart"></span>
+                    <span class="unwrap-heart"></span>
+                    <span class="unwrap-heart"></span>
+                  </span>
+                  <span class="unwrap-scrap unwrap-scrap-top" aria-hidden="true"></span>
+                  <span class="unwrap-scrap unwrap-scrap-right" aria-hidden="true"></span>
+                  <span class="unwrap-scrap unwrap-scrap-left" aria-hidden="true"></span>
+                  <span class="gift-ribbon unwrap-ribbon" aria-hidden="true">
+                    <span class="gift-bow">
+                      <svg class="gift-bow-svg" viewBox="0 0 240 165" aria-hidden="true" focusable="false">
+                        <g fill="#1c0609" opacity=".36" transform="translate(2, 6)">
+                          <path d="M114 78 C96 104 78 130 58 152 L75 141 L87 154 C101 131 112 106 121 82 Z"/>
+                          <path d="M126 78 C144 104 162 132 182 154 L165 143 L153 155 C139 132 128 106 119 82 Z"/>
+                          <path d="M116 68 C89 24 44 12 30 42 C18 68 38 104 82 95 C98 92 108 84 115 78 Z"/>
+                          <path d="M124 68 C151 24 196 14 210 44 C222 70 202 105 158 96 C142 92 132 84 125 78 Z"/>
+                        </g>
+                        <path d="M114 78 C96 104 78 130 58 152 L75 141 L87 154 C101 131 112 106 121 82 Z" fill="url(#bow-velvet-tail)"/>
+                        <path d="M126 78 C144 104 162 132 182 154 L165 143 L153 155 C139 132 128 106 119 82 Z" fill="url(#bow-velvet-tail)"/>
+                        <path d="M116 68 C89 24 44 12 30 42 C18 68 38 104 82 95 C98 92 108 84 115 78 Z" fill="url(#bow-velvet-left)"/>
+                        <path d="M108 73 C88 45 58 37 49 55 C43 68 56 85 83 82 C95 80 103 77 109 74 Z" fill="url(#bow-velvet-inner)"/>
+                        <path d="M124 68 C151 24 196 14 210 44 C222 70 202 105 158 96 C142 92 132 84 125 78 Z" fill="url(#bow-velvet-right)"/>
+                        <path d="M132 73 C152 46 182 38 191 56 C197 69 184 86 157 83 C145 81 137 77 131 74 Z" fill="url(#bow-velvet-inner)"/>
+                        <path d="M40 36 C55 24 85 33 108 62 M200 38 C185 26 155 34 132 62" fill="none" stroke="#d57b8a" stroke-opacity=".26" stroke-width="2.2" stroke-linecap="round"/>
+                        <rect x="103" y="57" width="34" height="33" rx="13" fill="url(#bow-velvet-knot)" stroke="#320911" stroke-opacity=".45" stroke-width="1.2"/>
+                        <path d="M109 64 C115 60 125 60 131 64" fill="none" stroke="#e492a0" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                  </span>
+                </div>
+                <p class="unwrap-hint">Toque ou arraste no presente</p>
               </div>
               <div class="unwrap-controls">
                 <button class="unwrap-tear" type="button" autofocus>Rasgar o papel</button>
+                <ol class="unwrap-steps" aria-hidden="true">
+                  <li></li>
+                  <li></li>
+                  <li></li>
+                </ol>
               </div>
               <div class="unwrap-tools">
                 <button class="yearbook-music-toggle" type="button">Tocar música</button>
