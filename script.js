@@ -264,8 +264,59 @@ function setupEditionAccess(lock, content, password, transition) {
   });
 }
 
+const preloadedImages = new Map();
+
+function preloadImage(src) {
+  if (!src) {
+    return Promise.resolve();
+  }
+  if (preloadedImages.has(src)) {
+    return preloadedImages.get(src).ready;
+  }
+  const image = new Image();
+  image.loading = 'eager';
+  image.decoding = 'sync';
+  const loaded = new Promise(resolve => {
+    image.addEventListener('load', resolve, { once: true });
+    image.addEventListener('error', resolve, { once: true });
+  });
+  image.src = src;
+  const ready = loaded.then(() => (
+    image.naturalWidth > 0 && typeof image.decode === 'function'
+      ? image.decode().catch(() => {})
+      : undefined
+  ));
+  preloadedImages.set(src, { image, ready });
+  return ready;
+}
+
+function preloadImageList(sources) {
+  return Promise.all([...new Set(sources)].map(preloadImage));
+}
+
+const sceneImageSources = [
+  'images/natal-pinheiro.webp',
+  'images/sala-natal-2026.webp',
+  'images/embrulho-2026.webp',
+];
+const yearbookImageSources = [
+  ...sceneImageSources,
+  ...[...document.querySelectorAll('#edicao-2026 img')].map(img => img.getAttribute('src')),
+];
+const archive2025ImageSources = [...document.querySelectorAll('#edicao-2025 img')]
+  .map(img => img.getAttribute('src'));
+
+const yearbookImagesReady = preloadImageList(yearbookImageSources);
+preloadImageList(archive2025ImageSources);
+
 async function enterYearbook(reveal) {
+  const waitImages = Promise.race([
+    yearbookImagesReady,
+    new Promise(resolve => setTimeout(resolve, 4000)),
+  ]);
+
   if (!roomMotion.matches) {
+    await waitImages;
     reveal();
     syncPlayback();
     return;
@@ -282,7 +333,7 @@ async function enterYearbook(reveal) {
   entrySound.play().catch(() => {});
   syncPlayback();
   try {
-    await playStage('cover');
+    await Promise.all([playStage('cover'), waitImages]);
     reveal();
     if (selectedEdition === tabs[1]) {
       window.scrollTo(0, 0);
@@ -322,6 +373,7 @@ const paperTear = document.getElementById('paper-tear-sound');
 const reader = document.getElementById('gift-reader');
 const readerTitle = document.getElementById('gift-reader-title');
 const readerContent = reader.querySelector('.gift-reader-content');
+const readerScrollHint = reader.querySelector('.reader-scroll-hint');
 const readerPosition = reader.querySelector('.gift-reader-position');
 const readerNavigation = reader.querySelector('.gift-reader-navigation');
 const readerPrevious = reader.querySelector('.gift-reader-previous');
@@ -432,10 +484,37 @@ function renderRoom() {
   }
 }
 
+let readerScrollFrame = 0;
+
+function syncReaderScrollHint() {
+  if (!reader.open) {
+    readerScrollHint.hidden = true;
+    delete reader.dataset.canScroll;
+    return;
+  }
+  const remaining = readerContent.scrollHeight - readerContent.scrollTop - readerContent.clientHeight;
+  const hasMore = remaining > 10;
+  readerScrollHint.hidden = !hasMore;
+  reader.toggleAttribute('data-can-scroll', hasMore);
+}
+
+function scheduleReaderScrollCheck() {
+  cancelAnimationFrame(readerScrollFrame);
+  readerScrollFrame = requestAnimationFrame(() => {
+    syncReaderScrollHint();
+    for (const image of readerContent.querySelectorAll('img')) {
+      if (!image.complete) {
+        image.addEventListener('load', syncReaderScrollHint, { once: true });
+      }
+    }
+  });
+}
+
 function mountPrint(photo) {
   const mount = document.createElement('span');
   mount.className = 'album-print';
   photo.loading = 'eager';
+  photo.decoding = 'sync';
   mount.append(photo);
   return mount;
 }
@@ -478,6 +557,7 @@ function showPhoto(index) {
   readerNext.textContent = isLast ? 'Ver envelope' : 'Próxima foto';
   readerContent.replaceChildren(print);
   readerContent.scrollTop = 0;
+  scheduleReaderScrollCheck();
   renderRoom();
   setYearbookChapterTrack(chapterTracks.get(chapter.id) ?? yearbookTrack);
 
@@ -504,6 +584,7 @@ function openAlbum() {
     showPhoto(currentPhoto);
   }
   reader.showModal();
+  scheduleReaderScrollCheck();
   readerTitle.focus();
 }
 
@@ -513,9 +594,8 @@ function openDedication(opener) {
   if (lastPhoto) {
     const print = mountPrint(lastPhoto.cloneNode(true));
     print.classList.add('letter-photo');
-    letter.querySelector('.dedication-paper').prepend(print);
+    letter.querySelector('.dedication-closing').append(print);
   }
-  letter.firstElementChild.prepend(giftLights.cloneNode(true));
   readerOpener = opener;
   reader.dataset.kind = 'letter';
   delete reader.dataset.chapter;
@@ -529,6 +609,7 @@ function openDedication(opener) {
   readerContent.replaceChildren(letter);
   readerContent.scrollTop = 0;
   reader.showModal();
+  scheduleReaderScrollCheck();
   readerTitle.focus();
 }
 
@@ -593,6 +674,7 @@ function showInterlude({ game, chapter, title, nextLabel }) {
   readerNext.textContent = nextLabel;
   readerContent.replaceChildren(game);
   readerContent.scrollTop = 0;
+  scheduleReaderScrollCheck();
   readerTitle.focus();
 }
 
@@ -860,10 +942,24 @@ sceneObject.addEventListener('lostpointercapture', () => {
   giftWrap.style.removeProperty('--ribbon-pull');
 });
 
+readerContent.addEventListener('scroll', syncReaderScrollHint, { passive: true });
+readerScrollHint.addEventListener('click', () => {
+  readerContent.scrollBy({
+    top: Math.max(180, readerContent.clientHeight * .6),
+    behavior: roomMotion.matches ? 'smooth' : 'auto',
+  });
+});
+window.addEventListener('resize', () => {
+  if (reader.open) {
+    scheduleReaderScrollCheck();
+  }
+});
+
 reader.addEventListener('close', () => {
   const previousChapter = scene.dataset.chapter;
   setYearbookChapterTrack(yearbookTrack);
   readerContent.replaceChildren();
+  syncReaderScrollHint();
   renderRoom();
   if (readerOpener === archiveLetter) {
     archiveLetter.focus();

@@ -15,7 +15,7 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --paper: #f6f1e7;
   --pine: #14251c;
   --ink: #252a23;
@@ -39,9 +39,16 @@
   display: none !important;
 }
 
+html {
+  color-scheme: only light;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
 body {
   min-height: 100vh;
   margin: 0;
+  color-scheme: only light;
   background: var(--paper);
   color: var(--ink);
   font: 1rem/1.55 var(--sans);
@@ -62,6 +69,12 @@ h3 {
   font-weight: 400;
   line-height: 1.08;
   overflow-wrap: anywhere;
+}
+
+button,
+input,
+dialog {
+  color-scheme: only light;
 }
 
 button,
