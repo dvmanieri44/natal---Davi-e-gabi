@@ -307,7 +307,7 @@
                     <figcaption>fez uma franjinha linda né vidinha? Olha que delicinha e que linda</figcaption>
                   </figure>
                 </li>
-                <li class="chapter-photo" hidden>
+                <li class="chapter-photo" data-interaction="scratch" hidden>
                   <figure>
                     <img src="images/2026/GABI/gabi-02.jpeg" width="720" height="1107" alt="Captura de um e-mail sobre a aprovação da bolsa da Gabi" loading="eager" decoding="sync">
                     <figcaption>Meu amor, você conseguiu uma bolsa com apenas um ano de faculdade. E logo a bolsa mais top que tem! Você é demais!</figcaption>
@@ -453,7 +453,7 @@
                     <figcaption>Ahhh, o lançamento do Rasther! Você se lembra disso?</figcaption>
                   </figure>
                 </li>
-                <li class="chapter-photo" hidden>
+                <li class="chapter-photo" data-interaction="mustache-poll" hidden>
                   <figure>
                     <img src="images/2026/DAVI/davi-10.jpeg" width="1200" height="1600" alt="Davi sorrindo com um copo sobre a mesa" loading="eager" decoding="sync">
                     <figcaption>Meu bigode não cresceu tanto quanto eu achei que ia crescer.</figcaption>
@@ -471,7 +471,7 @@
             <section id="nos-dois-2026" class="yearbook-chapter chapter-together" data-title="Nós dois" aria-labelledby="together-title" hidden>
               <h3 id="together-title">Nós dois</h3>
               <ol class="chapter-photos" role="list">
-                <li class="chapter-photo" hidden>
+                <li class="chapter-photo" data-interaction="candle" hidden>
                   <figure>
                     <img src="images/2026/CASAL/casal-01.jpeg" width="1200" height="1600" alt="Davi e Gabi juntos com velas acesas" loading="eager" decoding="sync">
                     <figcaption></figcaption>
@@ -580,26 +580,38 @@
           </template>
 
           <template id="gabi-interlude-2026">
-            <div class="yearbook-pairs">
-              <p>Escondi um coração em um destes envelopes. Qual será?</p>
+            <div class="yearbook-pairs heart-game">
+              <p class="game-prompt">Olhe bem onde o coração vai se esconder…</p>
               <div class="heart-envelopes" role="group" aria-label="Envelopes de papel">
-                <button class="heart-envelope" type="button" aria-label="Abrir envelope 1"><span aria-hidden="true"></span></button>
-                <button class="heart-envelope" type="button" aria-label="Abrir envelope 2" data-heart><span aria-hidden="true"></span></button>
-                <button class="heart-envelope" type="button" aria-label="Abrir envelope 3"><span aria-hidden="true"></span></button>
+                <button class="heart-envelope" type="button" aria-label="Abrir envelope 1">
+                  <span class="mini-env-back" aria-hidden="true"></span>
+                  <span class="mini-env-insert" aria-hidden="true"></span>
+                  <span class="mini-env-front" aria-hidden="true"></span>
+                  <span class="mini-env-flap" aria-hidden="true"></span>
+                </button>
+                <button class="heart-envelope" type="button" aria-label="Abrir envelope 2">
+                  <span class="mini-env-back" aria-hidden="true"></span>
+                  <span class="mini-env-insert" aria-hidden="true"></span>
+                  <span class="mini-env-front" aria-hidden="true"></span>
+                  <span class="mini-env-flap" aria-hidden="true"></span>
+                </button>
+                <button class="heart-envelope" type="button" aria-label="Abrir envelope 3">
+                  <span class="mini-env-back" aria-hidden="true"></span>
+                  <span class="mini-env-insert" aria-hidden="true"></span>
+                  <span class="mini-env-front" aria-hidden="true"></span>
+                  <span class="mini-env-flap" aria-hidden="true"></span>
+                </button>
               </div>
+              <div class="game-celebration" aria-hidden="true"></div>
               <p class="pair-status" role="status"></p>
             </div>
           </template>
 
           <template id="davi-interlude-2026">
-            <div class="yearbook-pairs">
-              <p>Vire as cartas e encontre os dois pares.</p>
-              <div class="pair-board" role="group" aria-label="Cartas para virar">
-                <button class="pair-card" type="button" data-symbol="heart" aria-label="Carta 1, fechada"><span aria-hidden="true"></span></button>
-                <button class="pair-card" type="button" data-symbol="star" aria-label="Carta 2, fechada"><span aria-hidden="true"></span></button>
-                <button class="pair-card" type="button" data-symbol="star" aria-label="Carta 3, fechada"><span aria-hidden="true"></span></button>
-                <button class="pair-card" type="button" data-symbol="heart" aria-label="Carta 4, fechada"><span aria-hidden="true"></span></button>
-              </div>
+            <div class="yearbook-pairs memory-game">
+              <p class="game-prompt">Vire as cartas e encontre os três pares de 2026.</p>
+              <div class="pair-board" role="group" aria-label="Cartas para virar"></div>
+              <div class="game-celebration" aria-hidden="true"></div>
               <p class="pair-status" role="status"></p>
             </div>
           </template>
