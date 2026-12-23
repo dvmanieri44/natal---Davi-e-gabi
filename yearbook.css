@@ -1973,6 +1973,12 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   touch-action: pan-y;
 }
 
+@property --lantern-opacity {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.85;
+}
+
 .corona-sky {
   position: absolute;
   z-index: 0;
@@ -1984,6 +1990,54 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 .gift-reader:is([data-chapter="gabi"], [data-chapter="davi"], [data-chapter="nos-dois"], [data-kind="letter"]) .corona-sky {
   display: block;
+}
+
+.gift-reader:not([data-kind="letter"]) .corona-sky [data-letter-only] {
+  display: none;
+}
+
+.gift-reader[data-kind="letter"] .corona-sky::before,
+.gift-reader[data-kind="letter"] .corona-sky::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.gift-reader[data-kind="letter"] .corona-sky::before {
+  background:
+    radial-gradient(ellipse 74% 48% at 50% 54%, #f4be6230 0%, #c9863e14 42%, transparent 72%),
+    radial-gradient(ellipse 96% 42% at 50% 100%, #f6c26645 0%, #9b598a24 52%, transparent 80%);
+  opacity: .55;
+  transition: opacity 2.6s ease, transform 2.8s ease;
+}
+
+.gift-reader[data-kind="letter"][data-letter-stage="swell"] .corona-sky::before {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="open"], [data-letter-stage="done"]) .corona-sky::before {
+  opacity: .8;
+  transform: scale(1);
+}
+
+.gift-reader[data-kind="letter"] .corona-sky::after {
+  background: radial-gradient(circle at 50% 48%, #fff0bd78 0%, #f7be5c38 28%, #c97c3e12 52%, transparent 74%);
+  opacity: 0;
+  transform: scale(.65);
+}
+
+.corona-mote {
+  position: absolute;
+  top: var(--mote-rest-y, 60%);
+  left: var(--mote-x, 50%);
+  width: var(--mote-size, .24rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9de 0%, #ffd57a 55%, transparent 100%);
+  box-shadow: 0 0 .55rem .14rem #ffcb6980;
+  opacity: .55;
 }
 
 .corona-star {
@@ -2078,11 +2132,69 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   color: #f3cf8d;
 }
 
+.gift-reader[data-kind="letter"] {
+  background: #0d0c24;
+}
+
+.gift-reader[data-kind="letter"] .gift-reader-header {
+  transition: background 1.1s ease, border-color 1.1s ease;
+}
+
+.gift-reader[data-kind="letter"] .gift-reader-header h2 {
+  transition: opacity 1.1s ease;
+}
+
+.gift-reader[data-kind="letter"] .gift-reader-actions {
+  transition: opacity .9s ease;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="prelude"], [data-letter-stage="swell"]) .gift-reader-header {
+  border-bottom-color: #2f245466;
+  background: #0d0d26;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="prelude"], [data-letter-stage="swell"]) .gift-reader-header h2 {
+  opacity: .34;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="prelude"], [data-letter-stage="swell"]) .gift-reader-actions {
+  opacity: .76;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="prelude"], [data-letter-stage="swell"]) .gift-reader-actions:is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+.gift-reader[data-kind="letter"] .gift-reader-footer {
+  transition: border-color 1s ease, background 1s ease;
+}
+
+.gift-reader[data-kind="letter"] .gift-reader-footer button {
+  transition: opacity 1s ease;
+}
+
+.gift-reader[data-kind="letter"][data-letter-stage="open"] .gift-reader-footer {
+  border-top-color: transparent;
+  background: #22173c;
+  pointer-events: none;
+}
+
+.gift-reader[data-kind="letter"][data-letter-stage="open"] .gift-reader-footer button {
+  opacity: 0;
+}
+
 .gift-reader:is([data-kind="gabi-intro"], [data-kind="gabi-lanterns"], [data-chapter="nos-dois"], [data-kind="letter"]) .gift-reader-body {
   background:
     radial-gradient(ellipse 92% 48% at 50% 94%, #82528f5c 0%, #44276445 40%, transparent 74%),
     radial-gradient(ellipse 68% 36% at 50% 100%, #e5aa5338 0%, transparent 66%),
     linear-gradient(180deg, #11102a 0%, #1d1841 44%, #312054 80%, #44295e 100%);
+}
+
+.gift-reader[data-kind="letter"] .gift-reader-body {
+  background:
+    radial-gradient(ellipse 94% 52% at 50% 96%, #945d8c61 0%, #49286545 42%, transparent 76%),
+    radial-gradient(ellipse 74% 38% at 50% 100%, #f0b2544f 0%, transparent 68%),
+    linear-gradient(180deg, #0a0b22 0%, #18143b 42%, #2c1d50 78%, #41275a 100%);
 }
 
 .gift-reader:is([data-kind="gabi-intro"], [data-kind="letter"]) .corona-lantern {
@@ -2091,10 +2203,31 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
     0 0 1.6rem .35rem #f8bf5a78,
     0 0 3rem .5rem #f09e3e36,
     inset 0 -.3rem .45rem #fff9dcc4;
+  transition: --lantern-opacity 1.5s ease;
 }
 
 .gift-reader:is([data-kind="gabi-intro"], [data-kind="letter"]) .corona-lantern[data-depth="far"] {
   --lantern-opacity: .58;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="prelude"], [data-letter-stage="swell"]) .corona-lantern {
+  --lantern-opacity: .96;
+  box-shadow:
+    0 0 1.85rem .42rem #f8c26094,
+    0 0 3.4rem .62rem #f0a0404a,
+    inset 0 -.32rem .48rem #fff9ded4;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="prelude"], [data-letter-stage="swell"]) .corona-lantern[data-depth="far"] {
+  --lantern-opacity: .72;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="open"], [data-letter-stage="done"]) .corona-lantern[data-lane="center"] {
+  --lantern-opacity: .34;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="open"], [data-letter-stage="done"]) .corona-lantern[data-lane="center"][data-depth="far"] {
+  --lantern-opacity: .24;
 }
 
 .gift-reader[data-chapter="nos-dois"] .corona-lantern {
@@ -3303,15 +3436,61 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   justify-items: center;
   width: min(100%, 44rem);
   margin-inline: auto;
-  font: clamp(1.04rem, 4vw, 1.45rem)/1.48 var(--serif);
+  font: clamp(1rem, 3.6vw, 1.26rem)/1.46 var(--serif);
+}
+
+.dedication-prelude {
+  display: grid;
+  justify-items: center;
+  gap: .75rem;
+  padding: clamp(2rem, 8vh, 4.5rem) 1rem;
+  text-align: center;
+  transition: opacity 1.25s ease, transform 1.25s ease;
+}
+
+.yearbook-dedication[data-stage="swell"] .dedication-prelude {
+  opacity: 0;
+  transform: translateY(-.7rem) scale(.97);
+}
+
+.dedication-prelude-sun {
+  position: relative;
+  width: clamp(2.85rem, 9vw, 4rem);
+  aspect-ratio: 1;
+  background: linear-gradient(145deg, #ffe294, #d99c35);
+  mask: var(--corona-sun) center / contain no-repeat;
+  -webkit-mask: var(--corona-sun) center / contain no-repeat;
+  filter: drop-shadow(0 0 1.15rem #f8c25cb0);
+}
+
+.dedication-prelude-kicker {
+  color: #f3cf8dcc;
+  font: italic clamp(.85rem, 2.8vw, 1rem)/1.1 var(--serif);
+  letter-spacing: .16em;
+  text-shadow: 0 2px 14px #08051a;
+}
+
+.dedication-prelude-caption {
+  max-width: 24ch;
+  color: #fff3dc;
+  font: italic clamp(1.38rem, 4.8vw, 2.05rem)/1.32 var(--serif);
+  text-shadow:
+    0 2px 16px #070417e0,
+    0 0 26px #f4bc5854;
+  text-wrap: balance;
+}
+
+.dedication-letter-shell {
+  position: relative;
+  width: 100%;
 }
 
 .dedication-paper {
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: .95rem;
-  padding: clamp(1.05rem, 4.2vw, 2.25rem);
+  gap: .85rem;
+  padding: clamp(1rem, 3.4vw, 1.65rem) clamp(1.05rem, 4.2vw, 2.15rem);
   border: 1px solid #e6c17885;
   background:
     var(--paper-grain),
@@ -3327,11 +3506,23 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .dedication-body {
-  min-height: 5.5em;
+  min-height: 7em;
+}
+
+.dedication-body p:empty {
+  display: none;
 }
 
 .dedication-body p + p {
-  margin-top: .75rem;
+  margin-top: .62rem;
+}
+
+.dedication-body .dedication-climax {
+  margin-top: .85rem;
+  padding-top: .68rem;
+  border-top: 1px dashed #cfa1576e;
+  color: var(--wine-dark);
+  font-style: italic;
 }
 
 .dedication-body p.is-typing::after {
@@ -3352,7 +3543,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   gap: .85rem;
   padding-top: .7rem;
   border-top: 1px solid #d9c3a066;
-  transition: opacity .85s ease, transform .85s ease;
+  transition: opacity 1.05s ease, transform 1.05s ease;
 }
 
 .yearbook-dedication[data-typing="active"] .dedication-closing {
@@ -3362,7 +3553,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .dedication-skip-typing {
-  margin-top: .7rem;
+  margin-top: .85rem;
   min-height: 2.4rem;
   padding: .25rem .6rem;
   border: 0;
@@ -3371,6 +3562,15 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   font: italic .9rem/1.2 var(--serif);
   text-decoration: underline;
   text-underline-offset: .25em;
+  transition: opacity .85s ease, color .2s ease;
+}
+
+.yearbook-dedication:is([data-stage="prelude"], [data-stage="swell"]) .dedication-skip-typing {
+  opacity: .68;
+}
+
+.yearbook-dedication:is([data-stage="prelude"], [data-stage="swell"]) .dedication-skip-typing:is(:hover, :focus-visible) {
+  opacity: 1;
 }
 
 .dedication-skip-typing:hover {
@@ -3433,24 +3633,28 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 @media (min-width: 40rem) {
   .dedication-ornament {
-    margin-bottom: 1rem;
+    margin-bottom: .65rem;
   }
 
   .dedication-ornament-label {
-    font-size: 1rem;
+    font-size: .95rem;
   }
 
   .dedication-paper {
-    gap: 1.25rem;
+    gap: .95rem;
   }
 
   .dedication-closing {
-    padding-top: .9rem;
+    padding-top: .65rem;
   }
 
   .album-print.letter-photo {
-    width: clamp(7rem, 14vw, 9rem);
-    padding: .26rem .26rem .6rem;
+    width: clamp(5.5rem, 10vw, 7rem);
+    padding: .22rem .22rem .5rem;
+  }
+
+  .gift-reader .letter-photo img {
+    max-height: clamp(6rem, 13dvh, 7.6rem);
   }
 }
 
@@ -3610,6 +3814,10 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
     padding-block: clamp(1rem, 2.4vw, 1.75rem);
   }
 
+  .gift-reader[data-kind="letter"] .gift-reader-content {
+    padding-block: clamp(.65rem, 1.8vh, 1.2rem);
+  }
+
   .gift-reader:not([data-kind="letter"]):not([data-kind="gabi-intro"]):not([data-kind="gabi-lanterns"]):not([data-chapter="nos-dois"]):has(figure figcaption:not(:empty)) .gift-reader-body {
     background:
       var(--paper-grain),
@@ -3751,6 +3959,31 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
     animation: lantern-float var(--lantern-duration, 24s) linear var(--lantern-delay, 0s) infinite;
   }
 
+  .corona-mote {
+    top: 100%;
+    animation: mote-rise var(--mote-duration, 16s) linear var(--mote-delay, 0s) infinite;
+  }
+
+  .gift-reader[data-kind="letter"][data-letter-stage="open"] .corona-sky::after {
+    animation: chorus-bloom 2.2s cubic-bezier(.16, .85, .3, 1) forwards;
+  }
+
+  .dedication-prelude-sun {
+    animation: prelude-appear 1.4s ease-out .9s both, sun-breathe 4.2s ease-in-out 2.3s infinite;
+  }
+
+  .dedication-prelude-kicker {
+    animation: prelude-appear 1.3s ease-out 1.35s both;
+  }
+
+  .dedication-prelude-caption {
+    animation: prelude-appear 1.5s ease-out 1.75s both;
+  }
+
+  .yearbook-dedication:is([data-stage="prelude"], [data-stage="swell"]) .dedication-skip-typing {
+    animation: prelude-appear .9s ease-out both;
+  }
+
   .pascal-roamer .pascal-svg {
     animation: pascal-peek 4.4s ease-in-out infinite;
   }
@@ -3775,7 +4008,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
     animation: star-twinkle 1.6s ease-in-out var(--wish-delay, 0s) infinite;
   }
 
-  .effects-paused :is(.gift-bulb, .snow-flake, .tree-spark, .scene-tree-lights span, .corona-star, .corona-lantern, .pascal-svg, .pascal-eyelid, .pascal-sparkle, .wish-lantern-body, .wish-lantern-body::after) {
+  .effects-paused :is(.gift-bulb, .snow-flake, .tree-spark, .scene-tree-lights span, .corona-star, .corona-lantern, .corona-mote, .dedication-prelude-sun, .pascal-svg, .pascal-eyelid, .pascal-sparkle, .wish-lantern-body, .wish-lantern-body::after) {
     animation-play-state: paused;
   }
 
@@ -3800,8 +4033,12 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
     animation: room-reveal .42s ease-out both;
   }
 
+  .gift-reader:not([hidden])[data-kind="letter"] .dedication-ornament {
+    animation: prelude-appear .95s ease-out .12s both;
+  }
+
   .gift-reader:not([hidden])[data-kind="letter"] .dedication-paper {
-    animation: letter-unfold .52s ease-out both;
+    animation: letter-unfold 1.05s cubic-bezier(.22, .88, .32, 1) both;
   }
 
   .gift-reader:not([hidden]) figcaption {
@@ -3929,10 +4166,85 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   }
 
   @keyframes letter-unfold {
+    0% {
+      opacity: 0;
+      clip-path: polygon(0 1%, 22% 0, 47% .55%, 79% 0, 100% .8%, 99.5% 24%, 100% 42%, 77% 42%, 46% 42%, 21% 42%, 0 42%);
+      transform: translateY(.95rem) scaleY(.76);
+    }
+
+    42% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 1;
+      clip-path: polygon(0 1%, 22% 0, 47% .55%, 79% 0, 100% .8%, 99.5% 47%, 100% 99%, 77% 98.4%, 46% 100%, 21% 99%, 0 99.8%);
+      transform: translateY(0) scaleY(1);
+    }
+  }
+
+  @keyframes prelude-appear {
     from {
-      opacity: .45;
-      clip-path: inset(0 0 53%);
-      transform: scaleY(.76);
+      opacity: 0;
+      transform: translateY(.65rem);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes sun-breathe {
+    0%, 100% {
+      transform: scale(1);
+      filter: drop-shadow(0 0 1rem #f8c25c99);
+    }
+
+    50% {
+      transform: scale(1.07);
+      filter: drop-shadow(0 0 1.65rem #ffd478d9);
+    }
+  }
+
+  @keyframes chorus-bloom {
+    0% {
+      opacity: 0;
+      transform: scale(.65);
+    }
+
+    30% {
+      opacity: .92;
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(1.28);
+    }
+  }
+
+  @keyframes mote-rise {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 1rem) scale(.7);
+    }
+
+    15% {
+      opacity: .72;
+    }
+
+    50% {
+      opacity: .92;
+      transform: translate(calc(-50% + var(--mote-sway, 10px)), -52vh) scale(1.1);
+    }
+
+    85% {
+      opacity: .55;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% - var(--mote-sway, 10px) * .6), -108vh) scale(.75);
     }
   }
 }

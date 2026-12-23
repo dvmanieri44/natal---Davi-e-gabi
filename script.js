@@ -13,6 +13,11 @@ const chapterTracks = new Map([
 ]);
 const yearbookMusicToggles = document.querySelectorAll('.yearbook-music-toggle');
 const yearbookFadeMs = 1600;
+const letterTrackStartSec = 127.0;
+const letterTrackSwellSec = 132.2;
+const letterTrackOpenSec = 136.4;
+const letterTrackFadeMs = 3800;
+const letterTrackVolume = .58;
 const yearbookTracks = new Map([...new Set([yearbookTrack, ...chapterTracks.values(), letterTrack])].map(track => {
   track.volume = 0;
   return [track, { gain: null, fadeFrame: 0, pauseTimer: 0 }];
@@ -25,6 +30,8 @@ let yearbookMusicEnabled = true;
 let yearbookChapterTrack = yearbookTrack;
 let yearbookTarget = null;
 let yearbookAudioContext = null;
+let pendingTrackStart = null;
+let letterTrackStartedAt = 0;
 
 function syncMusicButton() {
   musicToggle.setAttribute('aria-pressed', String(!activeTrack.paused));
@@ -57,7 +64,28 @@ function prepareYearbookAudio() {
   }
 }
 
-function fadeYearbookTrack(track, level, duration) {
+function seekTrackTo(track, seconds) {
+  const apply = () => {
+    try {
+      if (!Number.isFinite(track.duration) || seconds < track.duration) {
+        track.currentTime = seconds;
+      }
+    } catch {}
+  };
+  if (track.readyState >= 1) {
+    apply();
+  } else {
+    track.addEventListener('loadedmetadata', apply, { once: true });
+    if (track.preload === 'none') {
+      track.preload = 'auto';
+    }
+    if (track.networkState === HTMLMediaElement.NETWORK_EMPTY) {
+      track.load();
+    }
+  }
+}
+
+function fadeYearbookTrack(track, level, duration, { pauseOnZero = true, curve = 'linear' } = {}) {
   const mix = yearbookTracks.get(track);
   clearTimeout(mix.pauseTimer);
   cancelAnimationFrame(mix.fadeFrame);
@@ -72,7 +100,15 @@ function fadeYearbookTrack(track, level, duration) {
       mix.gain.setValueAtTime(current, now);
     }
     if (duration) {
-      mix.gain.linearRampToValueAtTime(level, now + duration / 1000);
+      const startVal = mix.gain.value;
+      const durSec = duration / 1000;
+      if (curve === 'ease-in' && level > startVal) {
+        mix.gain.linearRampToValueAtTime(startVal + (level - startVal) * .16, now + durSec * .35);
+        mix.gain.linearRampToValueAtTime(startVal + (level - startVal) * .56, now + durSec * .72);
+        mix.gain.linearRampToValueAtTime(level, now + durSec);
+      } else {
+        mix.gain.linearRampToValueAtTime(level, now + durSec);
+      }
     } else {
       mix.gain.setValueAtTime(level, now);
     }
@@ -81,7 +117,10 @@ function fadeYearbookTrack(track, level, duration) {
     const started = performance.now();
     const fade = now => {
       const progress = Math.max(0, Math.min((now - started) / duration, 1));
-      track.volume = initial + (level - initial) * progress;
+      const eased = curve === 'ease-in' && level > initial
+        ? progress * progress * (2 - progress)
+        : progress;
+      track.volume = initial + (level - initial) * eased;
       if (progress < 1) {
         mix.fadeFrame = requestAnimationFrame(fade);
       }
@@ -91,7 +130,7 @@ function fadeYearbookTrack(track, level, duration) {
     track.volume = level;
   }
 
-  if (level === 0) {
+  if (level === 0 && pauseOnZero) {
     if (duration) {
       mix.pauseTimer = setTimeout(() => track.pause(), duration);
     } else {
@@ -101,7 +140,12 @@ function fadeYearbookTrack(track, level, duration) {
 }
 
 function syncYearbookPlayback(requested, stopImmediately) {
-  if (!stopImmediately && requested === yearbookTarget && (!requested || !requested.paused)) {
+  const startConfig = requested && pendingTrackStart?.track === requested ? pendingTrackStart : null;
+  if (startConfig) {
+    pendingTrackStart = null;
+  }
+
+  if (!stopImmediately && !startConfig && requested === yearbookTarget && (!requested || !requested.paused)) {
     return;
   }
   yearbookTarget = requested;
@@ -115,10 +159,35 @@ function syncYearbookPlayback(requested, stopImmediately) {
 
   prepareYearbookAudio();
   clearTimeout(yearbookTracks.get(requested).pauseTimer);
+
+  const fadeInMs = startConfig?.fadeMs ?? yearbookFadeMs;
+  const targetLevel = startConfig?.targetLevel ?? (requested === letterTrack ? letterTrackVolume : .5);
+  const fadeCurve = startConfig?.curve ?? (requested === letterTrack ? 'ease-in' : 'linear');
+
+  if (startConfig) {
+    fadeYearbookTrack(requested, 0, 0, { pauseOnZero: false });
+    for (const track of yearbookTracks.keys()) {
+      if (track !== requested) {
+        fadeYearbookTrack(track, 0, yearbookFadeMs);
+      }
+    }
+    if (typeof startConfig.startAt === 'number') {
+      seekTrackTo(requested, startConfig.startAt);
+    }
+  }
+
   requested.play().then(() => {
-    if (yearbookTarget === requested) {
-      for (const track of yearbookTracks.keys()) {
-        fadeYearbookTrack(track, track === requested ? .5 : 0, yearbookFadeMs);
+    if (yearbookTarget !== requested) {
+      return;
+    }
+    if (typeof startConfig?.startAt === 'number' && Math.abs(requested.currentTime - startConfig.startAt) > 1.2) {
+      seekTrackTo(requested, startConfig.startAt);
+    }
+    for (const track of yearbookTracks.keys()) {
+      if (track === requested) {
+        fadeYearbookTrack(track, targetLevel, fadeInMs, { curve: fadeCurve });
+      } else {
+        fadeYearbookTrack(track, 0, yearbookFadeMs);
       }
     }
   }).catch(() => {
@@ -148,6 +217,28 @@ function setYearbookChapterTrack(track) {
     yearbookChapterTrack = track;
     syncPlayback();
   }
+}
+
+function startLetterTrack() {
+  const recentlyStarted = yearbookChapterTrack === letterTrack
+    && performance.now() - letterTrackStartedAt < 2400;
+  if (recentlyStarted) {
+    return;
+  }
+  letterTrackStartedAt = performance.now();
+  yearbookChapterTrack = letterTrack;
+  if (yearbookMusicEnabled) {
+    pendingTrackStart = {
+      track: letterTrack,
+      startAt: letterTrackStartSec,
+      fadeMs: letterTrackFadeMs,
+      targetLevel: letterTrackVolume,
+      curve: 'ease-in',
+    };
+  } else {
+    seekTrackTo(letterTrack, letterTrackStartSec);
+  }
+  syncPlayback();
 }
 
 for (const track of [firstTrack, secondTrack, ...yearbookTracks.keys()]) {
@@ -490,6 +581,71 @@ coronaLanternSpecs.forEach(([x, restY, scale, duration, sway, lane], index) => {
   lantern.style.setProperty('--lantern-delay', -((index * 2.9) % duration) + 's');
   lantern.style.setProperty('--lantern-sway', sway + 'px');
   coronaSky.append(lantern);
+});
+
+// Extra twilight stars, floating lanterns, and golden motes reserved for the final letter experience.
+const letterStarSpecs = [
+  [8, 62, .16, 3.1], [16, 74, .14, 3.7], [29, 58, .19, 2.8], [44, 66, .15, 3.5],
+  [57, 60, .18, 2.9], [71, 72, .14, 3.8], [83, 64, .2, 2.6], [92, 58, .15, 3.4],
+  [12, 16, .22, 2.4], [38, 19, .16, 3.3], [61, 26, .21, 2.7], [78, 14, .18, 3.0],
+  [49, 41, .15, 3.6], [66, 48, .17, 2.9], [23, 81, .14, 3.9], [86, 78, .16, 3.2],
+];
+letterStarSpecs.forEach(([x, y, size, pulse], index) => {
+  const star = document.createElement('span');
+  star.className = 'corona-star';
+  star.dataset.letterOnly = '';
+  star.style.left = x + '%';
+  star.style.top = y + '%';
+  star.style.setProperty('--star-size', size + 'rem');
+  star.style.setProperty('--star-pulse', pulse + 's');
+  star.style.setProperty('--star-delay', -((index * .53) % pulse) + 's');
+  coronaSky.append(star);
+});
+
+const letterLanternSpecs = [
+  [7, 54, .98, 19, 15, 'edge'],
+  [18, 30, .44, 34, -9, 'center'],
+  [35, 64, .54, 29, 11, 'center'],
+  [48, 42, .42, 35, -10, 'center'],
+  [60, 76, .62, 25, 13, 'center'],
+  [70, 28, .46, 32, -11, 'center'],
+  [88, 48, .92, 21, -14, 'edge'],
+  [94, 78, .58, 27, 12, 'edge'],
+];
+letterLanternSpecs.forEach(([x, restY, scale, duration, sway, lane], index) => {
+  const lantern = document.createElement('span');
+  lantern.className = 'corona-lantern';
+  lantern.dataset.lane = lane;
+  lantern.dataset.letterOnly = '';
+  if (scale < .62) {
+    lantern.dataset.depth = 'far';
+  }
+  lantern.style.setProperty('--lantern-x', x + '%');
+  lantern.style.setProperty('--lantern-rest-y', restY + '%');
+  lantern.style.setProperty('--lantern-scale', String(scale));
+  lantern.style.setProperty('--lantern-duration', duration + 's');
+  lantern.style.setProperty('--lantern-delay', -((index * 3.7 + 1.4) % duration) + 's');
+  lantern.style.setProperty('--lantern-sway', sway + 'px');
+  coronaSky.append(lantern);
+});
+
+const letterMoteSpecs = [
+  [11, 82, .22, 14, 12], [19, 64, .18, 18, -10], [27, 88, .26, 15, 14], [34, 70, .17, 19, -11],
+  [42, 92, .24, 16, 9], [50, 76, .2, 17, -13], [58, 86, .25, 15, 11], [66, 68, .18, 19, -9],
+  [74, 90, .23, 14, 13], [82, 72, .19, 18, -12], [89, 84, .26, 15, 10], [15, 44, .16, 20, 8],
+  [46, 52, .2, 17, -10], [63, 46, .18, 19, 12], [79, 50, .22, 16, -9], [93, 60, .17, 18, 11],
+];
+letterMoteSpecs.forEach(([x, restY, size, duration, sway], index) => {
+  const mote = document.createElement('span');
+  mote.className = 'corona-mote';
+  mote.dataset.letterOnly = '';
+  mote.style.setProperty('--mote-x', x + '%');
+  mote.style.setProperty('--mote-rest-y', restY + '%');
+  mote.style.setProperty('--mote-size', size + 'rem');
+  mote.style.setProperty('--mote-duration', duration + 's');
+  mote.style.setProperty('--mote-delay', -((index * 1.9) % duration) + 's');
+  mote.style.setProperty('--mote-sway', sway + 'px');
+  coronaSky.append(mote);
 });
 
 // 26 unique coordinates on the 1536 × 1024 room photo (lighting up the tree proportionally).
@@ -1473,6 +1629,9 @@ function showPhoto(index) {
   schedulePascalRoamer(index + 1);
   window.scrollTo(0, 0);
   renderRoom();
+  if (chapter.id === 'nos-dois-2026' && letterTrack.preload !== 'auto') {
+    letterTrack.preload = 'auto';
+  }
   setYearbookChapterTrack(chapterTracks.get(chapter.id) ?? yearbookTrack);
 
   if (readerPrevious.disabled && previousFocused) {
@@ -1531,69 +1690,192 @@ function openDedication(opener) {
   readerClose.textContent = backLabel;
   readerPosition.hidden = true;
   readerNavigation.hidden = true;
-  readerFooter.hidden = false;
   readerReturn.textContent = backLabel;
   readerContent.replaceChildren(letter);
   hidePascalRoamer();
   setYearbookView('reader');
-  setYearbookChapterTrack(letterTrack);
+  startLetterTrack();
   window.scrollTo(0, 0);
   readerTitle.focus({ preventScroll: true });
 
   const root = readerContent.querySelector('.yearbook-dedication');
+  const prelude = root.querySelector('.dedication-prelude');
+  const letterShell = root.querySelector('.dedication-letter-shell');
+  const paper = root.querySelector('.dedication-paper');
   const paragraphs = [...root.querySelectorAll('.dedication-body p')];
   const skipBtn = root.querySelector('.dedication-skip-typing');
+  const celebration = root.querySelector('.dedication-celebration');
   const fullTexts = paragraphs.map(p => p.textContent);
   const runId = ++letterTypingRun;
 
   if (!roomMotion.matches || yearbook.classList.contains('effects-paused')) {
+    prelude.hidden = true;
+    letterShell.hidden = false;
+    root.dataset.stage = 'done';
     root.dataset.typing = 'done';
+    reader.dataset.letterStage = 'done';
+    readerFooter.hidden = false;
     return;
   }
 
-  let finished = false;
+  let stage = 'prelude';
+  let releasePrelude = null;
+
+  const isActive = () => letterTypingRun === runId && root.isConnected && !reader.hidden;
+
+  function setStage(nextStage) {
+    stage = nextStage;
+    root.dataset.stage = nextStage;
+    reader.dataset.letterStage = nextStage;
+  }
+
   function finishTypingImmediately() {
-    if (finished) return;
-    finished = true;
+    if (stage === 'done') return;
     letterTypingRun += 1;
+    releasePrelude?.();
+    prelude.hidden = true;
+    letterShell.hidden = false;
     paragraphs.forEach((p, idx) => {
       p.textContent = fullTexts[idx];
       p.classList.remove('is-typing');
     });
+    setStage('done');
     root.dataset.typing = 'done';
+    readerFooter.hidden = false;
     skipBtn.hidden = true;
   }
 
+  setStage('prelude');
   root.dataset.typing = 'active';
+  prelude.hidden = false;
+  letterShell.hidden = true;
+  readerFooter.hidden = true;
   paragraphs.forEach(p => { p.textContent = ''; });
-  skipBtn.hidden = false;
-  skipBtn.addEventListener('click', finishTypingImmediately);
-  root.querySelector('.dedication-paper').addEventListener('click', finishTypingImmediately);
+  skipBtn.textContent = 'Abrir carta';
+  skipBtn.hidden = true;
+
+  skipBtn.addEventListener('click', () => {
+    if (stage === 'prelude' || stage === 'swell') {
+      releasePrelude?.();
+    } else {
+      finishTypingImmediately();
+    }
+  });
+  paper.addEventListener('click', () => {
+    if (stage === 'open') {
+      finishTypingImmediately();
+    }
+  });
+
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function waitForLightsPrelude() {
+    return new Promise(resolve => {
+      const startedAt = performance.now();
+      let settled = false;
+      let pollId = 0;
+
+      const complete = shouldContinue => {
+        if (settled) return;
+        settled = true;
+        clearInterval(pollId);
+        releasePrelude = null;
+        resolve(shouldContinue);
+      };
+
+      releasePrelude = () => complete(true);
+
+      const tick = () => {
+        if (!isActive()) {
+          complete(false);
+          return;
+        }
+        const elapsed = performance.now() - startedAt;
+        if (elapsed >= 2800 && skipBtn.hidden && (stage === 'prelude' || stage === 'swell')) {
+          skipBtn.hidden = false;
+        }
+        const audioSynced = yearbookMusicEnabled
+          && !letterTrack.paused
+          && letterTrack.currentTime >= letterTrackStartSec - .5
+          && letterTrack.currentTime < letterTrackOpenSec + 4;
+
+        if (stage === 'prelude') {
+          const shouldSwell = audioSynced
+            ? letterTrack.currentTime >= letterTrackSwellSec
+            : elapsed >= 4500;
+          if (shouldSwell) {
+            setStage('swell');
+          }
+        }
+
+        const shouldOpen = (audioSynced
+          ? letterTrack.currentTime >= letterTrackOpenSec
+          : elapsed >= 7600) || elapsed >= 11500;
+        if (shouldOpen) {
+          complete(true);
+        }
+      };
+
+      pollId = setInterval(tick, 50);
+      tick();
+    });
+  }
 
   (async () => {
-    const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-    await wait(380);
+    const readyToOpen = await waitForLightsPrelude();
+    if (!readyToOpen || !isActive()) return;
+
+    prelude.hidden = true;
+    letterShell.hidden = false;
+    setStage('open');
+    readerFooter.hidden = false;
+    skipBtn.textContent = 'Mostrar carta inteira';
+    skipBtn.hidden = false;
+
+    await wait(880);
     for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
-      if (letterTypingRun !== runId || !root.isConnected) return;
+      if (!isActive()) return;
       const p = paragraphs[pIdx];
+      const isClimax = p.classList.contains('dedication-climax');
       const chars = [...fullTexts[pIdx]];
+      let afterEllipsis = false;
       p.classList.add('is-typing');
       for (let c = 0; c < chars.length; c++) {
-        if (letterTypingRun !== runId || !root.isConnected) return;
+        if (!isActive()) return;
         const ch = chars[c];
         p.textContent += ch;
-        const pause = /[.!?…]/.test(ch) ? 360 : /[,;—]/.test(ch) ? 180 : 44;
+        let pause;
+        if (isClimax && ch === '…') {
+          afterEllipsis = true;
+          pause = 950;
+        } else if (/[.!?…]/.test(ch)) {
+          pause = 340;
+        } else if (/[,;—]/.test(ch)) {
+          pause = 175;
+        } else {
+          pause = isClimax && afterEllipsis ? 58 : 40;
+        }
         await wait(pause);
       }
       p.classList.remove('is-typing');
       if (pIdx < paragraphs.length - 1) {
-        await wait(480);
+        const nextIsClimax = paragraphs[pIdx + 1].classList.contains('dedication-climax');
+        await wait(nextIsClimax ? 900 : 540);
       }
     }
-    if (letterTypingRun === runId && root.isConnected) {
-      finished = true;
+
+    await wait(620);
+    if (isActive()) {
+      setStage('done');
       root.dataset.typing = 'done';
       skipBtn.hidden = true;
+      burstCelebration(celebration, {
+        symbols: ['✦', '✧', '♥'],
+        colors: ['#fff2ba', '#f7cf72', '#e8aa46', '#d87e91'],
+        count: 14,
+        originX: 50,
+        originY: 78,
+      });
     }
   })();
 }
@@ -1604,6 +1886,7 @@ function closeReader() {
   }
   hidePascalRoamer();
   letterTypingRun += 1;
+  delete reader.dataset.letterStage;
   const previousChapter = scene.dataset.chapter;
   setYearbookChapterTrack(yearbookTrack);
   for (const video of readerContent.querySelectorAll('video')) {
@@ -2253,6 +2536,7 @@ async function openSceneObject() {
       return;
     }
 
+    startLetterTrack();
     scene.dataset.opening = '';
     const animations = sceneObject.getAnimations({ subtree: true })
       .filter(animation => Number.isFinite(animation.effect?.getTiming().iterations));

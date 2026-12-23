@@ -867,22 +867,32 @@
           </template>
 
           <template id="dedication-2026">
-            <div class="yearbook-dedication">
-              <div class="dedication-ornament" aria-hidden="true">
-                <span class="dedication-ornament-line"></span>
-                <span class="dedication-sun"></span>
-                <span class="dedication-ornament-label">Natal · 2026</span>
-                <span class="dedication-sun"></span>
-                <span class="dedication-ornament-line"></span>
+            <div class="yearbook-dedication" data-stage="prelude">
+              <div class="dedication-prelude" aria-live="polite">
+                <span class="dedication-prelude-sun" aria-hidden="true"></span>
+                <p class="dedication-prelude-kicker">Natal · 2026</p>
+                <p class="dedication-prelude-caption">Olhe as luzes por um instante…</p>
               </div>
-              <div class="dedication-paper">
-                <div class="dedication-body">
-                  <p>Meu amor, olhar pra essas fotos me deu vontade de viver tudo de novo com você. Sou muito grato a Deus por mais um ano do seu lado, pelas coisas que a gente conquistou e pelos dias simples que viraram lembrança.</p>
-                  <p>Feliz Natal, minha latchazinha. Eu te amo infinitamente!</p>
+              <div class="dedication-letter-shell" hidden>
+                <div class="dedication-ornament" aria-hidden="true">
+                  <span class="dedication-ornament-line"></span>
+                  <span class="dedication-sun"></span>
+                  <span class="dedication-ornament-label">Natal · 2026</span>
+                  <span class="dedication-sun"></span>
+                  <span class="dedication-ornament-line"></span>
                 </div>
-                <div class="dedication-closing">
-                  <p class="dedication-signature">Com muito amor e carinho,<br>do seu Davi</p>
+                <div class="dedication-paper">
+                  <div class="dedication-body">
+                    <p>Oi, vidinha. Esse ano foi muito bom para nós — tivemos várias, várias conquistas, tanto pessoais quanto juntos.</p>
+                    <p>Estou muito orgulhoso de você, de mim e de nós nesse ano. Espero que no próximo possamos continuar firmes no nosso divino propósito.</p>
+                    <p>Desejo um Feliz Natal, e que Jesus possa nascer em seu coração mais uma vez.</p>
+                    <p class="dedication-climax">Esse ano foi incrível, mas a melhor parte… ainda não aconteceu.</p>
+                  </div>
+                  <div class="dedication-closing">
+                    <p class="dedication-signature">Com amor,<br>do seu Davi</p>
+                  </div>
                 </div>
+                <div class="game-celebration dedication-celebration" aria-hidden="true"></div>
               </div>
               <button class="dedication-skip-typing" type="button" hidden>Mostrar carta inteira</button>
             </div>
@@ -922,7 +932,7 @@
   <audio id="bg-music-2026" src="music/jingle-bells-2026.mp3" loop preload="none"></audio>
   <audio id="bg-music-gabi" src="music/enrolados-gabi.mp3" loop preload="none"></audio>
   <audio id="bg-music-davi" src="music/buena-vida-mala-fama-davi.mp3" loop preload="none"></audio>
-  <audio id="bg-music-carta" src="music/for-you-gabi.mp3" loop preload="none"></audio>
+  <audio id="bg-music-carta" src="music/for-you-gabi.mp3" loop preload="metadata"></audio>
   <audio id="paper-tear-sound" src="music/rasgar-papel.mp3" preload="auto"></audio>
   <audio id="yearbook-entry-sound" src="music/folhas-transicao.mp3" preload="auto"></audio>
 </body>
