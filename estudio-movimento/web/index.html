@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101216">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <title>Estúdio Movimento</title>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1>Estúdio <span>Movimento</span></h1>
+    </div>
+    <div class="format"><span class="format-frame" aria-hidden="true"></span> 1080 × 1920 <i></i> 60 FPS <i></i> 9:16</div>
+  </header>
+
+  <main class="studio">
+    <aside class="episodes" aria-labelledby="episode-heading">
+      <div class="section-head"><h2 id="episode-heading">Animações</h2><span class="quantity">07</span></div>
+      <ol id="episode-list" class="episode-list"></ol>
+    </aside>
+
+    <section class="preview" aria-labelledby="preview-heading">
+      <header class="preview-header">
+        <div class="preview-title">
+          <span class="eyebrow">Prévia <span id="episode-number">01</span></span>
+          <h2 id="preview-heading">A Regra dos 2 Minutos</h2>
+        </div>
+        <div class="switch" aria-label="Versão do áudio na prévia">
+          <button data-audio="shorts" aria-pressed="true">Shorts</button>
+          <button data-audio="reels" aria-pressed="false">Reels</button>
+        </div>
+      </header>
+
+      <div class="stage">
+        <div class="stage-frame">
+          <canvas id="stage" width="540" height="960" aria-label="Animação do vídeo selecionado"></canvas>
+          <div id="safe-overlay" aria-hidden="true" hidden><i></i><i></i></div>
+          <button class="stage-hit" id="stage-hit" aria-label="Reproduzir prévia"></button>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button class="play" id="play" type="button" aria-label="Reproduzir" disabled><i aria-hidden="true"></i></button>
+        <output id="time" class="time">00:00 <span>/ 00:30</span></output>
+        <div class="seek">
+          <div id="seek-marks" aria-hidden="true"></div>
+          <input id="position" type="range" min="0" max="30" step="0.016666667" value="0" aria-label="Posição da prévia" disabled>
+        </div>
+        <button id="safe" type="button" class="safe" aria-pressed="false" aria-label="Mostrar guias de área segura" title="Guias de área segura"><span aria-hidden="true"></span></button>
+      </div>
+      <p id="playback-status" class="sr-only" role="status"></p>
+      <audio id="audio" preload="none"></audio>
+    </section>
+
+    <aside class="controls" aria-label="Áudio e exportação">
+      <section aria-labelledby="sound-heading" class="music">
+        <div class="section-head"><h2 id="sound-heading">Faixa guia</h2><span class="beat-status" id="track-state">Analisando</span></div>
+        <p class="song">Beretta <span>(Slowed + Reverb)</span></p>
+        <p class="artist">El De Las R's</p>
+        <div class="waveform" id="waveform" aria-hidden="true"></div>
+        <div class="track-range"><span id="track-start">00:00</span><span id="track-end">00:30</span></div>
+      </section>
+
+      <section class="voice" aria-labelledby="voice-heading">
+        <div class="section-head"><h2 id="voice-heading">Narração</h2><button id="base-toggle" class="text-button" type="button" hidden>Ver base</button></div>
+        <p id="voice-explanation">Grave os sete trechos em um arquivo, com pausas acima de 1,8 s entre eles.</p>
+        <label class="voice-input" id="voice-label">
+          <span aria-hidden="true" class="upload-symbol"></span>
+          <span>Carregar Áudio da Minha Narração Depois <small>(.mp3 / .wav / .m4a)</small></span>
+          <input id="voice-file" type="file" accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4" aria-label="Carregar Áudio da Minha Narração Depois (.mp3 / .wav / .m4a)">
+        </label>
+        <p id="voice-status" class="status" role="status" hidden></p>
+        <a id="voice-download" class="text-button voice-download" download hidden></a>
+      </section>
+
+      <section class="exports" aria-labelledby="export-heading">
+        <div class="section-head"><h2 id="export-heading">Exportar</h2><span class="codec">MP4 · H.264 + AAC</span></div>
+        <div class="export-options">
+          <button data-export="shorts" disabled><span><b>Shorts</b><small>Com música e efeitos</small></span><i class="download-symbol" aria-hidden="true"></i></button>
+          <button data-export="reels" disabled><span><b>Reels</b><small>Com efeitos</small></span><i class="download-symbol" aria-hidden="true"></i></button>
+        </div>
+        <button id="export-all" class="export-all" disabled><span class="download-symbol" aria-hidden="true"></span> Baixar 14 vídeos <small>ZIP</small></button>
+        <div id="export-feedback" class="export-feedback" hidden>
+          <p id="export-status" class="status" role="status"></p>
+          <progress id="export-progress" max="1" value="0"></progress>
+          <a id="export-download" class="text-button" download hidden>Baixar novamente</a>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
