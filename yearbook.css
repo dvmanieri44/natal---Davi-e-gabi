@@ -42,6 +42,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   --tape-edge: polygon(0 6%, 98% 0, 94% 17%, 100% 26%, 96% 39%, 100% 55%, 95% 74%, 99% 94%, 0 100%, 5% 82%, 0 64%, 4% 51%, 0 34%, 4% 19%);
   --corona-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='10.5' fill='%23000'/%3E%3Ccircle cx='50' cy='50' r='15' fill='none' stroke='%23000' stroke-width='2.3'/%3E%3Cg fill='%23000'%3E%3Cpath d='M50 4 54.4 25.5 50 30.5 45.6 25.5Z'/%3E%3Cpath d='M50 4 54.4 25.5 50 30.5 45.6 25.5Z' transform='rotate(45 50 50)'/%3E%3Cpath d='M50 4 54.4 25.5 50 30.5 45.6 25.5Z' transform='rotate(90 50 50)'/%3E%3Cpath d='M50 4 54.4 25.5 50 30.5 45.6 25.5Z' transform='rotate(135 50 50)'/%3E%3Cpath d='M50 4 54.4 25.5 50 30.5 45.6 25.5Z' transform='rotate(180 50 50)'/%3E%3Cpath d='M50 4 54.4 25.5 50 30.5 45.6 25.5Z' transform='rotate(225 50 50)'/%3E%3Cpath d='M50 4 54.4 25.5 50 30.5 45.6 25.5Z' transform='rotate(270 50 50)'/%3E%3Cpath d='M50 4 54.4 25.5 50 30.5 45.6 25.5Z' transform='rotate(315 50 50)'/%3E%3Cpath d='M50 31 C53.8 25.5 46.6 21.5 50 13.5 C53.4 20 55.2 26 50 31Z' transform='rotate(22.5 50 50)'/%3E%3Cpath d='M50 31 C53.8 25.5 46.6 21.5 50 13.5 C53.4 20 55.2 26 50 31Z' transform='rotate(67.5 50 50)'/%3E%3Cpath d='M50 31 C53.8 25.5 46.6 21.5 50 13.5 C53.4 20 55.2 26 50 31Z' transform='rotate(112.5 50 50)'/%3E%3Cpath d='M50 31 C53.8 25.5 46.6 21.5 50 13.5 C53.4 20 55.2 26 50 31Z' transform='rotate(157.5 50 50)'/%3E%3Cpath d='M50 31 C53.8 25.5 46.6 21.5 50 13.5 C53.4 20 55.2 26 50 31Z' transform='rotate(202.5 50 50)'/%3E%3Cpath d='M50 31 C53.8 25.5 46.6 21.5 50 13.5 C53.4 20 55.2 26 50 31Z' transform='rotate(247.5 50 50)'/%3E%3Cpath d='M50 31 C53.8 25.5 46.6 21.5 50 13.5 C53.4 20 55.2 26 50 31Z' transform='rotate(292.5 50 50)'/%3E%3Cpath d='M50 31 C53.8 25.5 46.6 21.5 50 13.5 C53.4 20 55.2 26 50 31Z' transform='rotate(337.5 50 50)'/%3E%3C/g%3E%3C/svg%3E");
   --corona-floral: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14 C24 14 38 24 48 48'/%3E%3Cpath d='M18 15 C24 9 32 10 35 16 C28 19 22 19 18 15Z' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M36 28 C44 25 50 30 50 37 C43 37 38 34 36 28Z' fill='%23000' fill-opacity='.35'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='39' cy='15' r='3.6'/%3E%3Ccircle cx='44.5' cy='19' r='3.6'/%3E%3Ccircle cx='42.5' cy='25.2' r='3.6'/%3E%3Ccircle cx='35.8' cy='25.2' r='3.6'/%3E%3Ccircle cx='33.8' cy='19' r='3.6'/%3E%3Ccircle cx='39' cy='20.5' r='2.5' fill='%23fff'/%3E%3Ccircle cx='18' cy='26' r='2.2'/%3E%3Ccircle cx='28' cy='38' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+  overflow-x: clip;
 }
 
 .yearbook-svg-defs {
@@ -252,8 +253,18 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   transform: scale(1.02);
 }
 
-.gift-scene[data-approaching] .scene-art {
-  filter: brightness(.34);
+.scene-art::after {
+  position: absolute;
+  inset: 0;
+  background: #0c120d;
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+  content: "";
+}
+
+.gift-scene[data-approaching] .scene-art::after {
+  opacity: .66;
 }
 
 .gift-scene[data-approaching] :is(.scene-copy, .scene-toolbar, .gift-lights) {
@@ -317,14 +328,15 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .scene-actions .gift-effects-toggle {
-  display: none;
+  display: inline-flex;
+  align-items: center;
   color: var(--room-gold);
 }
 
 .scene-copy {
   max-width: 24rem;
   align-self: start;
-  padding-block: 1.85rem .35rem;
+  padding-block: clamp(1rem, 3.2vh, 1.85rem) .35rem;
 }
 
 .scene-copy h2 {
@@ -333,7 +345,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   padding: .11em .24em .15em;
   background: var(--paper-grain), #f4e3c3;
   color: #3a261e;
-  font-size: clamp(2.35rem, 9.6vw, 3.8rem);
+  font-size: clamp(2.05rem, 8.8vw, 3.6rem);
   letter-spacing: -.045em;
   line-height: .99;
   text-wrap: balance;
@@ -385,29 +397,29 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 .gift-bulb {
   position: relative;
-  width: .36rem;
-  height: .62rem;
-  border: 1px solid #8f75538c;
+  width: .48rem;
+  height: .76rem;
+  border: 1px solid #c5a36fb8;
   border-radius: 40% 40% 54% 54%;
-  background: #2c231b;
+  background: #4e3b29;
 }
 
 .gift-bulb::before {
   position: absolute;
-  inset: -.24rem 20% auto;
-  height: .24rem;
-  background: #9c7f57b0;
+  inset: -.26rem 20% auto;
+  height: .26rem;
+  background: #b49367b8;
   content: "";
 }
 
 .gift-lights [data-gift-state="locked"] .gift-bulb:not(.gift-led) {
-  opacity: .55;
+  opacity: .6;
 }
 
 .gift-lights [data-gift-state="ready"] .gift-bulb:not(.gift-led) {
   border-color: #ffd593;
   background: #fff4d6;
-  box-shadow: 0 0 .45rem .11rem #ffd086e0, 0 0 1rem .16rem #f5a9559e;
+  box-shadow: 0 0 .45rem .11rem #ffd086e0, 0 0 .9rem .14rem #f5a9559e;
 }
 
 .gift-lights [data-gift-state="opened"] .gift-bulb:not(.gift-led) {
@@ -418,35 +430,41 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 .gift-bulb.gift-led {
   --led-delay: -.2s;
-  display: none;
+  display: block;
   position: absolute;
-  top: 1.03rem;
-  left: 17%;
-  width: clamp(.22rem, .75vw, .43rem);
-  height: clamp(.4rem, 1.45vw, .66rem);
+  top: .95rem;
+  left: 14%;
+  width: clamp(.24rem, .8vw, .43rem);
+  height: clamp(.42rem, 1.4vw, .66rem);
   border-color: #e9b56c;
   background: #ffcf87;
-  box-shadow: 0 0 .57rem .08rem #fdba6b93;
+  box-shadow: 0 0 .45rem .06rem #fdba6b93;
   transform: rotate(9deg);
 }
 
 .gift-lights [data-gift-state="locked"] .gift-bulb.gift-led {
-  border-color: #7c654866;
-  background: #3a2e23;
+  border-color: #9e815980;
+  background: #5a4430;
   box-shadow: none;
-  opacity: .38;
+  opacity: .52;
 }
 
 .gift-led:last-child {
   --led-delay: -.57s;
-  right: 17%;
+  right: 14%;
   left: auto;
   background: #ffdf9f;
   transform: rotate(-9deg);
 }
 
 .gift-lights [data-gift-state="locked"] .gift-led:last-child {
-  background: #3a2e23;
+  background: #5a4430;
+}
+
+@media (max-width: 47.99rem) {
+  .gift-lights li:nth-child(even) {
+    display: none;
+  }
 }
 
 .gift-led::before {
@@ -761,6 +779,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   z-index: 2;
   inset: clamp(-6rem, -10vw, -3.25rem) -.8rem .1rem;
   overflow: hidden;
+  contain: layout style paint;
   mask-image: linear-gradient(transparent, #000 13%, #000 74%, transparent);
   pointer-events: none;
 }
@@ -772,6 +791,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   inset: 0 auto 0 var(--snow-left);
   width: var(--snow-size);
   opacity: 0;
+  will-change: transform, opacity;
 }
 
 .snow-flake::before {
@@ -911,7 +931,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .archive-header h2 {
-  font-size: clamp(2.5rem, 5vw, 4.7rem);
+  font-size: clamp(2rem, 7.5vw, 4.7rem);
   letter-spacing: -.035em;
 }
 
@@ -1064,7 +1084,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   position: relative;
   width: fit-content;
   max-width: calc(100% - .7rem);
-  margin: .55rem .35rem 0;
+  margin: .55rem auto 0;
   padding: .3rem .3rem .65rem;
   background: #fffaed;
   box-shadow: .12rem .2rem .45rem #49321233;
@@ -1244,10 +1264,10 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 .unwrap-box {
   position: relative;
-  width: min(100%, clamp(15rem, 72vw, 22.5rem));
+  width: min(100%, clamp(16.5rem, 82vw, 22.5rem));
   aspect-ratio: 720 / 429;
   cursor: pointer;
-  filter: drop-shadow(0 1rem 1.55rem #080401c8);
+  filter: drop-shadow(0 .85rem 1.25rem #080401c8);
   touch-action: none;
   user-select: none;
   transition: transform .16s ease;
@@ -1870,18 +1890,19 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 .gift-reader-footer {
   display: flex;
   align-items: center;
-  gap: .35rem .75rem;
-  padding: .55rem var(--reader-gutter);
+  gap: .25rem .6rem;
+  padding: .45rem var(--reader-gutter);
 }
 
 .gift-reader-header {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   justify-content: space-between;
   border-bottom: 1px dashed #ab906c;
   background: var(--paper-grain), var(--reader-bar);
 }
 
 .gift-reader-header > div:first-child {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -1891,28 +1912,30 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   padding: .08em .22em .14em;
   background: var(--paper-grain), var(--chapter-tag);
   color: var(--chapter-ink);
-  font-size: clamp(1.2rem, 4.4vw, 3.2rem);
+  font-size: clamp(1.06rem, 4.1vw, 3rem);
   letter-spacing: -.035em;
-  line-height: 1.04;
-  white-space: nowrap;
+  line-height: 1.06;
+  white-space: normal;
+  text-wrap: balance;
   clip-path: polygon(1% 5%, 45% 0, 100% 5%, 97% 54%, 100% 96%, 65% 100%, 34% 96%, 0 100%);
-  transform: rotate(-2deg);
+  transform: rotate(-1.6deg);
 }
 
 .gift-reader-actions {
   flex-wrap: nowrap;
   flex-shrink: 0;
-  gap: 0 .75rem;
+  gap: 0 .6rem;
+  margin-left: auto;
 }
 
 .gift-reader-actions button {
-  min-height: 2.5rem;
-  font-size: .8125rem;
+  min-height: 2.35rem;
+  font-size: .78rem;
   white-space: nowrap;
 }
 
 .gift-reader-position {
-  margin-top: .16rem;
+  margin-top: .14rem;
   color: var(--muted);
   font-size: .75rem;
 }
@@ -1969,14 +1992,8 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   display: grid;
   align-content: center;
   width: 100%;
-  padding: clamp(1rem, 3.6vw, 2.25rem) var(--reader-gutter);
+  padding: clamp(.65rem, 2.8vw, 2.1rem) var(--reader-gutter);
   touch-action: pan-y;
-}
-
-@property --lantern-opacity {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.85;
 }
 
 .corona-sky {
@@ -1985,6 +2002,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   inset: 0;
   display: none;
   overflow: hidden;
+  contain: layout style paint;
   pointer-events: none;
 }
 
@@ -2030,14 +2048,15 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 .corona-mote {
   position: absolute;
-  top: var(--mote-rest-y, 60%);
+  top: 100%;
   left: var(--mote-x, 50%);
   width: var(--mote-size, .24rem);
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, #fff9de 0%, #ffd57a 55%, transparent 100%);
-  box-shadow: 0 0 .55rem .14rem #ffcb6980;
-  opacity: .55;
+  box-shadow: 0 0 .4rem .08rem #ffcb6980;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .corona-star {
@@ -2047,8 +2066,9 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   aspect-ratio: 1;
   border-radius: 50%;
   background: #fff5d4;
-  box-shadow: 0 0 .4rem .08rem #ffe29980;
+  box-shadow: 0 0 .32rem .06rem #ffe29980;
   opacity: .55;
+  will-change: transform, opacity;
 }
 
 .gift-reader:is([data-kind="gabi-intro"], [data-kind="gabi-lanterns"], [data-chapter="nos-dois"], [data-kind="letter"]) .corona-star {
@@ -2056,24 +2076,32 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .corona-lantern {
-  --lantern-opacity: .24;
+  --lantern-opacity: .32;
   position: absolute;
-  top: var(--lantern-rest-y, 50%);
+  top: 100%;
   left: var(--lantern-x, 10%);
   width: calc(1.95rem * var(--lantern-scale, 1));
   aspect-ratio: .72;
+  opacity: var(--lantern-opacity);
+  transition: opacity 1.3s ease;
+}
+
+.corona-lantern-body {
+  position: absolute;
+  inset: 0;
   border-radius: 36% 36% 20% 20% / 14% 14% 18% 18%;
   background:
     radial-gradient(ellipse 72% 48% at 50% 82%, #fff8d9 0%, #ffd875 45%, transparent 82%),
     linear-gradient(180deg, #d98732 0%, #f1b650 48%, #ffe18b 88%, #fff6d0 100%);
   box-shadow:
-    0 0 1.25rem .25rem #f4b75259,
+    0 0 .95rem .2rem #f4b75259,
     inset 0 -.28rem .42rem #fff8d9b8;
-  opacity: var(--lantern-opacity);
-  transform: translate(-50%, -50%);
+  opacity: 0;
+  transform: translate3d(-50%, 2rem, 0);
+  will-change: transform, opacity;
 }
 
-.corona-lantern::before {
+.corona-lantern-body::before {
   position: absolute;
   top: 46%;
   left: 50%;
@@ -2086,7 +2114,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   content: "";
 }
 
-.corona-lantern::after {
+.corona-lantern-body::after {
   position: absolute;
   bottom: -.18rem;
   left: 50%;
@@ -2098,8 +2126,12 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   content: "";
 }
 
-.corona-lantern[data-depth="far"] {
-  filter: blur(.55px);
+@media (max-width: 47.99rem) {
+  .corona-star:nth-of-type(3n),
+  .corona-mote:nth-of-type(3n),
+  .corona-lantern[data-letter-only]:nth-of-type(odd) {
+    display: none !important;
+  }
 }
 
 .gift-reader:is([data-chapter="gabi"], [data-chapter="davi"]):not([data-kind="gabi-intro"]):not([data-kind="gabi-lanterns"]) .corona-lantern[data-lane="center"] {
@@ -2107,8 +2139,11 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .gift-reader:is([data-chapter="gabi"], [data-chapter="davi"]):not([data-kind="gabi-intro"]):not([data-kind="gabi-lanterns"]) .corona-lantern[data-lane="edge"] {
-  --lantern-opacity: .22;
-  box-shadow: 0 0 .8rem .15rem #e6ab4a38;
+  --lantern-opacity: .34;
+}
+
+.gift-reader:is([data-chapter="gabi"], [data-chapter="davi"]):not([data-kind="gabi-intro"]):not([data-kind="gabi-lanterns"]) .corona-lantern[data-lane="edge"] .corona-lantern-body {
+  box-shadow: 0 0 .65rem .12rem #e6ab4a38;
 }
 
 .gift-reader:is([data-kind="gabi-intro"], [data-kind="gabi-lanterns"], [data-chapter="nos-dois"], [data-kind="letter"]) {
@@ -2198,12 +2233,13 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .gift-reader:is([data-kind="gabi-intro"], [data-kind="letter"]) .corona-lantern {
-  --lantern-opacity: .88;
+  --lantern-opacity: .9;
+}
+
+.gift-reader:is([data-kind="gabi-intro"], [data-kind="letter"]) .corona-lantern-body {
   box-shadow:
-    0 0 1.6rem .35rem #f8bf5a78,
-    0 0 3rem .5rem #f09e3e36,
+    0 0 1.25rem .28rem #f8bf5a78,
     inset 0 -.3rem .45rem #fff9dcc4;
-  transition: --lantern-opacity 1.5s ease;
 }
 
 .gift-reader:is([data-kind="gabi-intro"], [data-kind="letter"]) .corona-lantern[data-depth="far"] {
@@ -2212,9 +2248,11 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 .gift-reader[data-kind="letter"]:is([data-letter-stage="prelude"], [data-letter-stage="swell"]) .corona-lantern {
   --lantern-opacity: .96;
+}
+
+.gift-reader[data-kind="letter"]:is([data-letter-stage="prelude"], [data-letter-stage="swell"]) .corona-lantern-body {
   box-shadow:
-    0 0 1.85rem .42rem #f8c26094,
-    0 0 3.4rem .62rem #f0a0404a,
+    0 0 1.45rem .32rem #f8c26090,
     inset 0 -.32rem .48rem #fff9ded4;
 }
 
@@ -2231,28 +2269,29 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .gift-reader[data-chapter="nos-dois"] .corona-lantern {
-  --lantern-opacity: .72;
+  --lantern-opacity: .76;
+}
+
+.gift-reader[data-chapter="nos-dois"] .corona-lantern-body {
   box-shadow:
-    0 0 1.5rem .3rem #f8bf5a70,
-    0 0 2.6rem .45rem #f09e3e30,
+    0 0 1.15rem .24rem #f8bf5a70,
     inset 0 -.3rem .45rem #fff9dcc4;
 }
 
 .gift-reader[data-chapter="nos-dois"] .corona-lantern[data-lane="center"] {
-  --lantern-opacity: .36;
+  --lantern-opacity: .38;
 }
 
 .gift-reader[data-chapter="nos-dois"] .corona-lantern[data-depth="far"] {
-  --lantern-opacity: .42;
+  --lantern-opacity: .44;
 }
 
 .gift-reader[data-kind="gabi-lanterns"] .corona-lantern {
-  --lantern-opacity: .34;
+  --lantern-opacity: .36;
 }
 
 .gift-reader[data-kind="gabi-lanterns"]:has([data-lit-count="5"]) .corona-lantern {
   --lantern-opacity: .92;
-  transition: opacity .8s ease;
 }
 
 .gift-reader:is([data-kind="gabi-intro"], [data-kind="gabi-lanterns"], [data-chapter="nos-dois"], [data-kind="letter"]) .primary-button {
@@ -2268,19 +2307,21 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 .yearbook-pairs.lantern-game {
   width: min(100%, 38rem);
+  padding-inline: .2rem;
   color: #fff3df;
 }
 
 .yearbook-pairs.lantern-game .game-prompt {
   color: #f7e4bc;
   text-shadow: 0 2px 10px #0d0820;
+  text-wrap: balance;
 }
 
 .lantern-stage {
   position: relative;
   width: 100%;
-  height: clamp(16.5rem, 42dvh, 22rem);
-  margin-block: .65rem .35rem;
+  height: clamp(17rem, 44dvh, 22rem);
+  margin-block: .6rem .35rem;
 }
 
 .wish-lantern {
@@ -2289,8 +2330,8 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   left: var(--wish-x, 50%);
   display: grid;
   justify-items: center;
-  gap: .45rem;
-  padding: .35rem;
+  gap: .38rem;
+  padding: .3rem;
   border: 0;
   background: transparent;
   color: #fff3df;
@@ -2299,7 +2340,7 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 }
 
 .wish-lantern[data-lit] {
-  top: calc(var(--wish-y, 55%) - 18%);
+  top: calc(var(--wish-y, 55%) - 12%);
   cursor: default;
 }
 
@@ -2384,8 +2425,9 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
 
 .yearbook-pairs.lantern-game .pair-status {
   color: #ffe3a1;
-  font-size: clamp(1.06rem, 3.4vw, 1.32rem);
+  font-size: clamp(1.02rem, 3.4vw, 1.32rem);
   text-shadow: 0 2px 12px #090518, 0 0 18px #f2b95559;
+  text-wrap: balance;
 }
 
 .gift-reader[data-chapter="davi"] .pair-card-back {
@@ -2595,12 +2637,12 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .65rem;
-  padding: 2.35rem .2rem .65rem;
+  padding: 3.15rem .2rem .65rem;
 }
 
 .heart-envelope {
   --env-tilt: -2.5deg;
-  --env-shift: 0%;
+  --env-delta: 0;
   --env-arc: 0px;
   position: relative;
   display: block;
@@ -2610,8 +2652,9 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   border: 0;
   background: transparent;
   perspective: 26rem;
-  transform: translate(var(--env-shift), var(--env-arc)) rotate(var(--env-tilt));
+  transform: translate3d(calc(var(--env-delta) * (100% + .65rem)), var(--env-arc), 0) rotate(var(--env-tilt));
   transition: transform .36s cubic-bezier(.42, .05, .32, 1);
+  will-change: transform;
 }
 
 .heart-envelope:nth-child(2) {
@@ -3325,8 +3368,8 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   display: grid;
   justify-items: center;
   align-items: start;
-  gap: .85rem;
-  padding: .25rem .35rem .3rem;
+  gap: .62rem;
+  padding: .15rem .25rem .2rem;
 }
 
 .album-print {
@@ -3598,6 +3641,39 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   object-position: center 22%;
 }
 
+@media (max-width: 47.99rem) {
+  .gift-reader[data-interaction="bike-meter"] .photo-group:has(> :nth-child(3)) > :first-child :is(img, video) {
+    max-height: min(11.5rem, 23dvh);
+  }
+
+  .gift-reader[data-interaction="bike-meter"] .photo-group:has(> :nth-child(3)):not(:has(> :nth-child(5))) > :nth-child(n + 2) :is(img, video) {
+    max-height: min(5.4rem, 10.8dvh);
+  }
+
+  .gift-reader[data-interaction="house-key"] .photo-group:has(> :nth-child(5)) :is(img, video) {
+    max-height: min(6.4rem, 14dvh);
+  }
+
+  .gift-reader[data-interaction="candle"] figure:has(figcaption:not(:empty)) img {
+    max-height: min(16.5rem, 35dvh);
+  }
+
+  .gift-reader:is([data-interaction="dafoe-quiz"], [data-interaction="hug-counter"], [data-interaction="movie-vote"]) figure:has(figcaption:not(:empty)) img {
+    max-height: min(16rem, 32dvh);
+  }
+
+  .gift-reader:is([data-chapter="gabi"], [data-chapter="davi"], [data-chapter="nos-dois"]) figcaption {
+    padding: .7rem 1.05rem .78rem;
+    font-size: clamp(.96rem, 3.4vw, 1.15rem);
+    line-height: 1.38;
+  }
+
+  .mini-widget,
+  .mustache-poll {
+    padding: .55rem .7rem .62rem;
+  }
+}
+
 @media (max-width: 47.99rem) and (max-height: 740px) {
   .gift-reader figure:has(figcaption:not(:empty)) :is(img, video) {
     max-height: min(17.5rem, 37dvh);
@@ -3611,10 +3687,22 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
     max-height: min(9.5rem, 18dvh);
   }
 
+  .gift-reader[data-interaction="bike-meter"] .photo-group:has(> :nth-child(3)) > :first-child :is(img, video) {
+    max-height: min(10.5rem, 20.5dvh);
+  }
+
+  .gift-reader[data-interaction="bike-meter"] .photo-group:has(> :nth-child(3)):not(:has(> :nth-child(5))) > :nth-child(n + 2) :is(img, video) {
+    max-height: min(4.9rem, 9.8dvh);
+  }
+
+  .gift-reader[data-interaction="house-key"] .photo-group:has(> :nth-child(5)) :is(img, video) {
+    max-height: min(5.8rem, 12.8dvh);
+  }
+
   .gift-reader figcaption {
     padding: .52rem .82rem .62rem;
-    font-size: 1rem;
-    line-height: 1.4;
+    font-size: .96rem;
+    line-height: 1.38;
   }
 
   .dedication-ornament {
@@ -3790,6 +3878,18 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
     min-height: max(38rem, calc(100dvh - 6.125rem));
   }
 
+  .corona-lantern[data-depth="far"] .corona-lantern-body {
+    filter: blur(.55px);
+  }
+
+  .gift-reader-header {
+    flex-wrap: nowrap;
+  }
+
+  .gift-reader-header h2 {
+    white-space: nowrap;
+  }
+
   .gift-reader-header,
   .gift-reader-navigation,
   .gift-reader-footer {
@@ -3889,363 +3989,396 @@ body:has(#edicao-2026:not([hidden]) .yearbook:not([hidden])):not(:has(#yearbook-
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .yearbook-entry[data-stage="cover"] .entry-layer {
-    animation: entry-cover .72s cubic-bezier(.2,.75,.29,1) var(--entry-delay, 0ms) both;
+.yearbook-entry[data-stage="cover"] .entry-layer {
+  will-change: transform;
+  animation: entry-cover .72s cubic-bezier(.2,.75,.29,1) var(--entry-delay, 0ms) both;
+}
+
+.yearbook-entry[data-stage="reveal"] .entry-layer {
+  will-change: transform;
+  animation: entry-reveal .88s cubic-bezier(.5,.04,.39,1) var(--entry-release, 0ms) both;
+}
+
+@keyframes entry-cover {
+  from { transform: var(--entry-from); }
+}
+
+@keyframes entry-reveal {
+  to { transform: var(--entry-to); }
+}
+
+.scene-art {
+  transition: transform .8s ease, filter .9s ease;
+}
+
+.scene-copy,
+.scene-toolbar,
+.scene-inner > .gift-lights {
+  transition: opacity .22s ease;
+}
+
+.gift-bulb {
+  animation: room-light 1.18s ease-in-out infinite;
+  animation-delay: calc(var(--group-delay) + var(--led-delay, 0s));
+}
+
+.gift-lights li:nth-child(3n + 2) {
+  --group-delay: -.39s;
+}
+
+.gift-lights li:nth-child(3n) {
+  --group-delay: -.79s;
+}
+
+.gift-lights [data-gift-state="locked"] .gift-bulb {
+  animation-name: room-light-dim;
+}
+
+.snow-flake {
+  animation: gift-snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+}
+
+.tree-spark {
+  will-change: transform, opacity;
+  animation: tree-twinkle var(--tree-pulse) ease-in-out var(--tree-delay) infinite;
+}
+
+.scene-tree-lights span {
+  will-change: transform, opacity;
+  animation: tree-light-glow 2.1s ease-in-out var(--tree-light-delay, 0s) infinite;
+}
+
+.corona-star {
+  animation: star-twinkle var(--star-pulse, 3s) ease-in-out var(--star-delay, 0s) infinite;
+}
+
+.corona-lantern-body {
+  animation: lantern-float var(--lantern-duration, 24s) linear var(--lantern-delay, 0s) infinite;
+}
+
+.corona-mote {
+  animation: mote-rise var(--mote-duration, 16s) linear var(--mote-delay, 0s) infinite;
+}
+
+.gift-reader[data-kind="letter"][data-letter-stage="open"] .corona-sky::after {
+  animation: chorus-bloom 2.2s cubic-bezier(.16, .85, .3, 1) forwards;
+}
+
+.dedication-prelude-sun {
+  animation: prelude-appear 1.4s ease-out .9s both, sun-breathe 4.2s ease-in-out 2.3s infinite;
+}
+
+.dedication-prelude-kicker {
+  animation: prelude-appear 1.3s ease-out 1.35s both;
+}
+
+.dedication-prelude-caption {
+  animation: prelude-appear 1.5s ease-out 1.75s both;
+}
+
+.yearbook-dedication:is([data-stage="prelude"], [data-stage="swell"]) .dedication-skip-typing {
+  animation: prelude-appear .9s ease-out both;
+}
+
+.pascal-roamer .pascal-svg {
+  animation: pascal-peek 4.4s ease-in-out infinite;
+}
+
+.pascal-roamer.is-hopping .pascal-svg {
+  animation: pascal-hop .45s cubic-bezier(.25, 1.45, .45, 1);
+}
+
+.pascal-eyelid {
+  animation: pascal-blink 5.4s ease-in-out infinite;
+}
+
+.pascal-sparkle {
+  animation: star-twinkle 2.4s ease-in-out infinite;
+}
+
+.wish-lantern-body {
+  animation: wish-bob 3.6s ease-in-out var(--wish-delay, 0s) infinite;
+}
+
+.wish-lantern:not([data-lit]) .wish-lantern-body::after {
+  animation: star-twinkle 1.6s ease-in-out var(--wish-delay, 0s) infinite;
+}
+
+.effects-paused :is(.gift-bulb, .snow-flake, .tree-spark, .scene-tree-lights span, .corona-star, .corona-lantern-body, .corona-mote, .dedication-prelude-sun, .pascal-svg, .pascal-eyelid, .pascal-sparkle, .wish-lantern-body, .wish-lantern-body::after) {
+  animation-play-state: paused;
+}
+
+.unwrap-ribbon.is-tearing {
+  will-change: transform, opacity;
+  animation: untie .22s ease-in both;
+}
+
+.gift-scene[data-opening] .envelope-seal {
+  will-change: transform, opacity;
+  animation: untie-seal .22s ease-in both;
+}
+
+.unwrap-scrap.is-tearing {
+  will-change: transform, opacity;
+  animation: tear-paper .37s cubic-bezier(.25,.7,.3,1) both;
+}
+
+.gift-scene[data-opening] .envelope-flap {
+  will-change: transform;
+  animation: unfold-envelope .34s .12s ease-out both;
+}
+
+.gift-reader:not([hidden]):not([data-kind="letter"]) .album-print {
+  animation: room-reveal .3s ease-out both;
+}
+
+.gift-reader:not([hidden]) .gabi-intro-card {
+  animation: room-reveal .42s ease-out both;
+}
+
+.gift-reader:not([hidden])[data-kind="letter"] .dedication-ornament {
+  animation: prelude-appear .95s ease-out .12s both;
+}
+
+.gift-reader:not([hidden])[data-kind="letter"] .dedication-paper {
+  animation: letter-unfold .95s cubic-bezier(.22, .88, .32, 1) both;
+}
+
+.gift-reader:not([hidden]) figcaption {
+  animation: room-reveal .3s .12s ease-out both;
+}
+
+@keyframes room-light {
+  0%, 100% { opacity: .4; }
+  36%, 62% { opacity: 1; }
+}
+
+@keyframes room-light-dim {
+  0%, 100% { opacity: .38; }
+  50% { opacity: .82; }
+}
+
+@keyframes tree-twinkle {
+  0%, 100% {
+    opacity: .08;
+    transform: translate3d(-50%, -50%, 0) scale(.65);
   }
 
-  .yearbook-entry[data-stage="reveal"] .entry-layer {
-    animation: entry-reveal .88s cubic-bezier(.5,.04,.39,1) var(--entry-release, 0ms) both;
+  34%, 63% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1.62);
+  }
+}
+
+@keyframes tree-light-glow {
+  0%, 100% {
+    opacity: .74;
+    transform: translate3d(-50%, -50%, 0) scale(.9);
   }
 
-  @keyframes entry-cover {
-    from { transform: var(--entry-from); }
+  50% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1.16);
+  }
+}
+
+@keyframes gift-snowfall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  16%, 78% {
+    opacity: .85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--snow-drift), 100%, 0);
+  }
+}
+
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: .22;
+    transform: scale(.75);
   }
 
-  @keyframes entry-reveal {
-    to { transform: var(--entry-to); }
+  50% {
+    opacity: .95;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes lantern-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 2rem, 0) rotate(-2deg);
   }
 
-  .scene-actions .gift-effects-toggle {
-    display: inline-flex;
-    align-items: center;
+  10% {
+    opacity: 1;
   }
 
-  .scene-art {
-    transition: transform .8s ease, filter .9s ease;
+  50% {
+    transform: translate3d(calc(-50% + var(--lantern-sway, 12px)), -58vh, 0) rotate(2deg);
   }
 
-  .scene-copy,
-  .scene-toolbar,
-  .scene-inner > .gift-lights {
-    transition: opacity .22s ease;
+  88% {
+    opacity: 1;
   }
 
-  .gift-bulb {
-    animation: room-light 1.18s ease-in-out infinite;
-    animation-delay: calc(var(--group-delay) + var(--led-delay, 0s));
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% - var(--lantern-sway, 12px) * .5), -118vh, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes untie {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -.85rem, 0);
+  }
+}
+
+@keyframes untie-seal {
+  to {
+    opacity: 0;
+    transform: translate3d(-50%, calc(-26% - .85rem), 0);
+  }
+}
+
+@keyframes tear-paper {
+  to {
+    opacity: 0;
+    transform: translate3d(var(--rip-x), var(--rip-y), 0) rotate(var(--rip-turn));
+  }
+}
+
+@keyframes unfold-envelope {
+  to { transform: rotateX(110deg); }
+}
+
+@keyframes room-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, .35rem, 0) rotate(var(--photo-angle, 0deg));
+  }
+}
+
+.gift-reader:not([hidden]) .gabi-intro-card {
+  --photo-angle: -.8deg;
+}
+
+.gift-reader:not([hidden]) figcaption {
+  --photo-angle: 1.2deg;
+}
+
+@media (min-width: 48rem) {
+  .gift-reader[data-layout="reverse"]:not([hidden]) figcaption {
+    --photo-angle: -1.45deg;
+  }
+}
+
+@keyframes pascal-peek {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  50% { transform: rotate(-3deg) translate3d(0, -3px, 0); }
+}
+
+@keyframes pascal-hop {
+  0% { transform: rotate(0deg) scale(1); }
+  35% { transform: rotate(-10deg) translate3d(0, -10px, 0) scale(1.14); }
+  70% { transform: rotate(3deg) translate3d(0, 1px, 0) scale(.96); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes pascal-blink {
+  0%, 92%, 100% { transform: scaleY(0); }
+  96% { transform: scaleY(1); }
+}
+
+@keyframes wish-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+  50% { transform: translate3d(0, -7px, 0) rotate(1.5deg); }
+}
+
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes letter-unfold {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 1.1rem, 0) scaleY(.92);
   }
 
-  .gift-lights li:nth-child(3n + 2) {
-    --group-delay: -.39s;
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+
+@keyframes prelude-appear {
+  from {
+    opacity: 0;
+    transform: translate3d(0, .65rem, 0);
   }
 
-  .gift-lights li:nth-child(3n) {
-    --group-delay: -.79s;
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sun-breathe {
+  0%, 100% {
+    opacity: .88;
+    transform: scale(1);
   }
 
-  .gift-lights [data-gift-state="locked"] .gift-bulb {
-    animation-name: room-light-dim;
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes chorus-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(.65);
   }
 
-  .snow-flake {
-    animation: gift-snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+  30% {
+    opacity: .92;
   }
 
-  .tree-spark {
-    animation: tree-twinkle var(--tree-pulse) ease-in-out var(--tree-delay) infinite;
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes mote-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 1rem, 0) scale(.7);
   }
 
-  .scene-tree-lights span {
-    animation: tree-light-glow 2.1s ease-in-out var(--tree-light-delay, 0s) infinite;
+  15% {
+    opacity: .72;
   }
 
-  .corona-star {
-    animation: star-twinkle var(--star-pulse, 3s) ease-in-out var(--star-delay, 0s) infinite;
+  50% {
+    opacity: .92;
+    transform: translate3d(calc(-50% + var(--mote-sway, 10px)), -52vh, 0) scale(1.1);
   }
 
-  .corona-lantern {
-    top: 100%;
-    animation: lantern-float var(--lantern-duration, 24s) linear var(--lantern-delay, 0s) infinite;
+  85% {
+    opacity: .55;
   }
 
-  .corona-mote {
-    top: 100%;
-    animation: mote-rise var(--mote-duration, 16s) linear var(--mote-delay, 0s) infinite;
-  }
-
-  .gift-reader[data-kind="letter"][data-letter-stage="open"] .corona-sky::after {
-    animation: chorus-bloom 2.2s cubic-bezier(.16, .85, .3, 1) forwards;
-  }
-
-  .dedication-prelude-sun {
-    animation: prelude-appear 1.4s ease-out .9s both, sun-breathe 4.2s ease-in-out 2.3s infinite;
-  }
-
-  .dedication-prelude-kicker {
-    animation: prelude-appear 1.3s ease-out 1.35s both;
-  }
-
-  .dedication-prelude-caption {
-    animation: prelude-appear 1.5s ease-out 1.75s both;
-  }
-
-  .yearbook-dedication:is([data-stage="prelude"], [data-stage="swell"]) .dedication-skip-typing {
-    animation: prelude-appear .9s ease-out both;
-  }
-
-  .pascal-roamer .pascal-svg {
-    animation: pascal-peek 4.4s ease-in-out infinite;
-  }
-
-  .pascal-roamer.is-hopping .pascal-svg {
-    animation: pascal-hop .45s cubic-bezier(.25, 1.45, .45, 1);
-  }
-
-  .pascal-eyelid {
-    animation: pascal-blink 5.4s ease-in-out infinite;
-  }
-
-  .pascal-sparkle {
-    animation: star-twinkle 2.4s ease-in-out infinite;
-  }
-
-  .wish-lantern-body {
-    animation: wish-bob 3.6s ease-in-out var(--wish-delay, 0s) infinite;
-  }
-
-  .wish-lantern:not([data-lit]) .wish-lantern-body::after {
-    animation: star-twinkle 1.6s ease-in-out var(--wish-delay, 0s) infinite;
-  }
-
-  .effects-paused :is(.gift-bulb, .snow-flake, .tree-spark, .scene-tree-lights span, .corona-star, .corona-lantern, .corona-mote, .dedication-prelude-sun, .pascal-svg, .pascal-eyelid, .pascal-sparkle, .wish-lantern-body, .wish-lantern-body::after) {
-    animation-play-state: paused;
-  }
-
-  .unwrap-ribbon.is-tearing,
-  .gift-scene[data-opening] .envelope-seal {
-    animation: untie .22s ease-in both;
-  }
-
-  .unwrap-scrap.is-tearing {
-    animation: tear-paper .37s cubic-bezier(.25,.7,.3,1) both;
-  }
-
-  .gift-scene[data-opening] .envelope-flap {
-    animation: unfold-envelope .34s .12s ease-out both;
-  }
-
-  .gift-reader:not([hidden]):not([data-kind="letter"]) .album-print {
-    animation: room-reveal .3s ease-out both;
-  }
-
-  .gift-reader:not([hidden]) .gabi-intro-card {
-    animation: room-reveal .42s ease-out both;
-  }
-
-  .gift-reader:not([hidden])[data-kind="letter"] .dedication-ornament {
-    animation: prelude-appear .95s ease-out .12s both;
-  }
-
-  .gift-reader:not([hidden])[data-kind="letter"] .dedication-paper {
-    animation: letter-unfold 1.05s cubic-bezier(.22, .88, .32, 1) both;
-  }
-
-  .gift-reader:not([hidden]) figcaption {
-    animation: room-reveal .3s .12s ease-out both;
-  }
-
-  @keyframes room-light {
-    0%, 100% { opacity: .35; }
-    36%, 62% { opacity: 1; }
-  }
-
-  @keyframes room-light-dim {
-    50% { background: #a07950; }
-  }
-
-  @keyframes tree-twinkle {
-    0%, 100% {
-      opacity: .08;
-      transform: translate(-50%, -50%) scale(.65);
-    }
-
-    34%, 63% {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1.62);
-    }
-  }
-
-  @keyframes tree-light-glow {
-    0%, 100% {
-      opacity: .74;
-      transform: translate(-50%, -50%) scale(.9);
-    }
-
-    50% {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1.16);
-    }
-  }
-
-  @keyframes gift-snowfall {
-    16%, 78% { opacity: .85; }
-    to { transform: translate(var(--snow-drift), 100%); }
-  }
-
-  @keyframes star-twinkle {
-    0%, 100% {
-      opacity: .22;
-      transform: scale(.75);
-    }
-
-    50% {
-      opacity: .95;
-      transform: scale(1.25);
-    }
-  }
-
-  @keyframes lantern-float {
-    0% {
-      opacity: 0;
-      transform: translate(-50%, 2rem) rotate(-2deg);
-    }
-
-    10% {
-      opacity: var(--lantern-opacity, .85);
-    }
-
-    50% {
-      transform: translate(calc(-50% + var(--lantern-sway, 12px)), -58vh) rotate(2deg);
-    }
-
-    88% {
-      opacity: var(--lantern-opacity, .85);
-    }
-
-    100% {
-      opacity: 0;
-      transform: translate(calc(-50% - var(--lantern-sway, 12px) * .5), -118vh) rotate(-1.5deg);
-    }
-  }
-
-  @keyframes untie {
-    to { opacity: 0; translate: 0 -.85rem; }
-  }
-
-  @keyframes tear-paper {
-    to {
-      opacity: 0;
-      transform: translate(var(--rip-x), var(--rip-y)) rotate(var(--rip-turn));
-    }
-  }
-
-  @keyframes unfold-envelope {
-    to { transform: rotateX(110deg); }
-  }
-
-  @keyframes room-reveal {
-    from { opacity: 0; translate: 0 .35rem; }
-  }
-
-  @keyframes pascal-peek {
-    0%, 100% { transform: rotate(0deg) translateY(0); }
-    50% { transform: rotate(-3deg) translateY(-3px); }
-  }
-
-  @keyframes pascal-hop {
-    0% { transform: rotate(0deg) scale(1); }
-    35% { transform: rotate(-10deg) translateY(-10px) scale(1.14); }
-    70% { transform: rotate(3deg) translateY(1px) scale(.96); }
-    100% { transform: rotate(0deg) scale(1); }
-  }
-
-  @keyframes pascal-blink {
-    0%, 92%, 100% { transform: scaleY(0); }
-    96% { transform: scaleY(1); }
-  }
-
-  @keyframes wish-bob {
-    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-    50% { transform: translateY(-7px) rotate(1.5deg); }
-  }
-
-  @keyframes caret-blink {
-    0%, 49% { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
-
-  @keyframes letter-unfold {
-    0% {
-      opacity: 0;
-      clip-path: polygon(0 1%, 22% 0, 47% .55%, 79% 0, 100% .8%, 99.5% 24%, 100% 42%, 77% 42%, 46% 42%, 21% 42%, 0 42%);
-      transform: translateY(.95rem) scaleY(.76);
-    }
-
-    42% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 1;
-      clip-path: polygon(0 1%, 22% 0, 47% .55%, 79% 0, 100% .8%, 99.5% 47%, 100% 99%, 77% 98.4%, 46% 100%, 21% 99%, 0 99.8%);
-      transform: translateY(0) scaleY(1);
-    }
-  }
-
-  @keyframes prelude-appear {
-    from {
-      opacity: 0;
-      transform: translateY(.65rem);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes sun-breathe {
-    0%, 100% {
-      transform: scale(1);
-      filter: drop-shadow(0 0 1rem #f8c25c99);
-    }
-
-    50% {
-      transform: scale(1.07);
-      filter: drop-shadow(0 0 1.65rem #ffd478d9);
-    }
-  }
-
-  @keyframes chorus-bloom {
-    0% {
-      opacity: 0;
-      transform: scale(.65);
-    }
-
-    30% {
-      opacity: .92;
-    }
-
-    100% {
-      opacity: 0;
-      transform: scale(1.28);
-    }
-  }
-
-  @keyframes mote-rise {
-    0% {
-      opacity: 0;
-      transform: translate(-50%, 1rem) scale(.7);
-    }
-
-    15% {
-      opacity: .72;
-    }
-
-    50% {
-      opacity: .92;
-      transform: translate(calc(-50% + var(--mote-sway, 10px)), -52vh) scale(1.1);
-    }
-
-    85% {
-      opacity: .55;
-    }
-
-    100% {
-      opacity: 0;
-      transform: translate(calc(-50% - var(--mote-sway, 10px) * .6), -108vh) scale(.75);
-    }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% - var(--mote-sway, 10px) * .6), -108vh, 0) scale(.75);
   }
 }
 

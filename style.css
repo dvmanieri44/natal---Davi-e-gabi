@@ -43,6 +43,7 @@ html {
   color-scheme: only light;
   background-color: var(--paper);
   color: var(--ink);
+  overflow-x: clip;
 }
 
 body {
@@ -52,6 +53,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 1rem/1.55 var(--sans);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
@@ -574,16 +577,18 @@ body:has(.quiz-dialog[open]) {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .is-open .memory-content {
-    animation: reveal .18s ease-out both;
-  }
+.is-open .memory-content {
+  animation: reveal .22s ease-out both;
+}
 
-  @keyframes reveal {
-    from {
-      opacity: 0;
-      transform: translateY(.2rem);
-    }
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, .25rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
