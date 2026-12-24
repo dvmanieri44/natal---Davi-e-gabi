@@ -324,7 +324,10 @@ const memories = document.getElementById('memories');
 const yearbook = document.getElementById('memories-2026');
 const yearbookEntry = document.getElementById('yearbook-entry');
 const entrySound = document.getElementById('yearbook-entry-sound');
-const roomMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+function effectsEnabled() {
+  return !yearbook.classList.contains('effects-paused');
+}
 
 function setupEditionAccess(lock, content, password, transition) {
   const form = lock.querySelector('form');
@@ -368,6 +371,7 @@ function setupEditionAccess(lock, content, password, transition) {
 }
 
 const preloadedImages = new Map();
+const maxPreloadCache = 10;
 
 function preloadImage(src) {
   if (!src) {
@@ -376,9 +380,12 @@ function preloadImage(src) {
   if (preloadedImages.has(src)) {
     return preloadedImages.get(src).ready;
   }
+  if (preloadedImages.size >= maxPreloadCache) {
+    const oldestKey = preloadedImages.keys().next().value;
+    preloadedImages.delete(oldestKey);
+  }
   const image = new Image();
-  image.loading = 'eager';
-  image.decoding = 'sync';
+  image.decoding = 'async';
   const loaded = new Promise(resolve => {
     image.addEventListener('load', resolve, { once: true });
     image.addEventListener('error', resolve, { once: true });
@@ -397,38 +404,55 @@ function preloadImageList(sources) {
   return Promise.all([...new Set(sources)].map(preloadImage));
 }
 
+function preloadUpcomingPhotos(startIndex, count = 2) {
+  const sources = [];
+  for (let offset = 1; offset <= count; offset++) {
+    const item = photos[startIndex + offset];
+    if (!item) {
+      break;
+    }
+    for (const img of item.figure.querySelectorAll('img')) {
+      const src = img.getAttribute('src');
+      if (src) {
+        sources.push(src);
+      }
+    }
+  }
+  if (sources.length) {
+    preloadImageList(sources);
+  }
+}
+
 const sceneImageSources = [
   'images/natal-pinheiro.webp',
   'images/sala-natal-2026.webp',
   'images/embrulho-2026.webp',
 ];
-const yearbookImageSources = [
-  ...sceneImageSources,
-  ...[...document.querySelectorAll('#edicao-2026 img')].map(img => img.getAttribute('src')),
-];
-const archive2025ImageSources = [...document.querySelectorAll('#edicao-2025 img')]
-  .map(img => img.getAttribute('src'));
-
-const yearbookImagesReady = preloadImageList(yearbookImageSources);
-preloadImageList(archive2025ImageSources);
+const sceneImagesReady = preloadImageList(sceneImageSources);
 
 async function enterYearbook(reveal) {
   const waitImages = Promise.race([
-    yearbookImagesReady,
-    new Promise(resolve => setTimeout(resolve, 4000)),
+    sceneImagesReady,
+    new Promise(resolve => setTimeout(resolve, 1200)),
   ]);
 
-  if (!roomMotion.matches) {
+  if (!effectsEnabled()) {
     await waitImages;
     reveal();
     syncPlayback();
+    preloadUpcomingPhotos(-1, 2);
     return;
   }
 
   const main = yearbook.closest('main');
-  const playStage = stage => {
+  const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const playStage = async stage => {
     yearbookEntry.dataset.stage = stage;
-    return Promise.allSettled(yearbookEntry.getAnimations({ subtree: true }).map(animation => animation.finished));
+    await nextFrame();
+    const anims = yearbookEntry.getAnimations({ subtree: true });
+    if (anims.length) {
+      await Promise.allSettled(anims.map(animation => animation.finished));
+    }
   };
 
   yearbookEntry.hidden = false;
@@ -441,6 +465,7 @@ async function enterYearbook(reveal) {
     if (selectedEdition === tabs[1]) {
       window.scrollTo(0, 0);
     }
+    preloadUpcomingPhotos(-1, 2);
     await playStage('reveal');
   } finally {
     yearbookEntry.hidden = true;
@@ -580,6 +605,9 @@ coronaLanternSpecs.forEach(([x, restY, scale, duration, sway, lane], index) => {
   lantern.style.setProperty('--lantern-duration', duration + 's');
   lantern.style.setProperty('--lantern-delay', -((index * 2.9) % duration) + 's');
   lantern.style.setProperty('--lantern-sway', sway + 'px');
+  const body = document.createElement('span');
+  body.className = 'corona-lantern-body';
+  lantern.append(body);
   coronaSky.append(lantern);
 });
 
@@ -626,6 +654,9 @@ letterLanternSpecs.forEach(([x, restY, scale, duration, sway, lane], index) => {
   lantern.style.setProperty('--lantern-duration', duration + 's');
   lantern.style.setProperty('--lantern-delay', -((index * 3.7 + 1.4) % duration) + 's');
   lantern.style.setProperty('--lantern-sway', sway + 'px');
+  const body = document.createElement('span');
+  body.className = 'corona-lantern-body';
+  lantern.append(body);
   coronaSky.append(lantern);
 });
 
@@ -755,9 +786,12 @@ function renderRoom() {
     treeLight.hidden = index >= litTree;
   });
 
-  if (changedChapter && roomMotion.matches) {
+  if (changedChapter && effectsEnabled()) {
     sceneTitle.animate(
-      [{ opacity: .3, translate: '0 .5rem' }, { opacity: 1, translate: '0 0' }],
+      [
+        { opacity: .3, transform: 'rotate(-2.2deg) translate3d(0, .5rem, 0)' },
+        { opacity: 1, transform: 'rotate(-2.2deg) translate3d(0, 0, 0)' },
+      ],
       { duration: 420, easing: 'ease-out' },
     );
   }
@@ -777,7 +811,7 @@ function mountPrint(media) {
   mount.className = 'album-print';
   if (media.tagName === 'IMG') {
     media.loading = 'eager';
-    media.decoding = 'sync';
+    media.decoding = 'async';
   } else if (media.tagName === 'VIDEO') {
     media.muted = true;
     media.autoplay = true;
@@ -796,7 +830,7 @@ function burstCelebration(container, {
   originX = 50,
   originY = 55,
 } = {}) {
-  if (!roomMotion.matches || !container) {
+  if (!effectsEnabled() || !container) {
     return;
   }
   for (let i = 0; i < count; i++) {
@@ -858,13 +892,19 @@ function attachScratchInteraction(mount, printColumn) {
   let ctx = null;
   let scratching = false;
   let lastPoint = null;
-  let strokes = 0;
+  let hasStartedScratch = false;
+  let resizeObserver = null;
+  const gridCols = 16;
+  const gridRows = 16;
+  const clearedGrid = new Uint8Array(gridCols * gridRows);
+  let clearedCount = 0;
 
   function revealScratch() {
     if (fapespScratchDone) {
       return;
     }
     fapespScratchDone = true;
+    resizeObserver?.disconnect();
     frame.setAttribute('data-revealed', '');
     reader.dataset.scratchDone = '';
     revealBtn.hidden = true;
@@ -878,14 +918,22 @@ function attachScratchInteraction(mount, printColumn) {
   }
 
   function paintGoldFoil() {
+    if (fapespScratchDone || hasStartedScratch || !frame.isConnected) {
+      return;
+    }
     const rect = frame.getBoundingClientRect();
-    if (!rect.width || !rect.height) {
+    if (rect.width < 10 || rect.height < 10) {
       return;
     }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width === targetW && canvas.height === targetH && ctx) {
+      return;
+    }
+    canvas.width = targetW;
+    canvas.height = targetH;
+    ctx = canvas.getContext('2d');
     if (!ctx) {
       revealScratch();
       return;
@@ -911,7 +959,7 @@ function attachScratchInteraction(mount, printColumn) {
       ctx.fillRect(x, -span, Math.max(1.5, Math.round(5 * dpr)), span * 2);
     }
     ctx.restore();
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < 120; i++) {
       const sx = (i * 73.1 % 1) * w;
       const sy = (i * 41.7 % 1) * h;
       ctx.fillStyle = i % 2 ? 'rgba(255,250,230,0.34)' : 'rgba(110,70,18,0.16)';
@@ -947,11 +995,36 @@ function attachScratchInteraction(mount, printColumn) {
     };
   }
 
+  function markCoverage(px, py, radius) {
+    const cellW = canvas.width / gridCols;
+    const cellH = canvas.height / gridRows;
+    const minC = Math.max(0, Math.floor((px - radius) / cellW));
+    const maxC = Math.min(gridCols - 1, Math.floor((px + radius) / cellW));
+    const minR = Math.max(0, Math.floor((py - radius) / cellH));
+    const maxR = Math.min(gridRows - 1, Math.floor((py + radius) / cellH));
+    const r2 = radius * radius;
+    for (let r = minR; r <= maxR; r++) {
+      const cy = (r + .5) * cellH;
+      for (let c = minC; c <= maxC; c++) {
+        const idx = r * gridCols + c;
+        if (clearedGrid[idx]) continue;
+        const cx = (c + .5) * cellW;
+        if ((cx - px) * (cx - px) + (cy - py) * (cy - py) <= r2) {
+          clearedGrid[idx] = 1;
+          clearedCount += 1;
+        }
+      }
+    }
+    if (clearedCount / (gridCols * gridRows) >= .42) {
+      revealScratch();
+    }
+  }
+
   function eraseSegment(from, to) {
     if (!ctx) {
       return;
     }
-    const radius = Math.max(18, Math.round(Math.min(canvas.width, canvas.height) * .115));
+    const radius = Math.max(20, Math.round(Math.min(canvas.width, canvas.height) * .125));
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
     ctx.lineCap = 'round';
@@ -965,23 +1038,13 @@ function attachScratchInteraction(mount, printColumn) {
     ctx.arc(to.x, to.y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-  }
 
-  function checkCoverage() {
-    if (!ctx || fapespScratchDone) {
-      return;
-    }
-    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    let cleared = 0;
-    let total = 0;
-    for (let i = 3; i < data.length; i += 32) {
-      total += 1;
-      if (data[i] < 40) {
-        cleared += 1;
-      }
-    }
-    if (total > 0 && cleared / total >= .44) {
-      revealScratch();
+    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    const steps = Math.max(1, Math.ceil(dist / (radius * .6)));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      markCoverage(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t, radius);
+      if (fapespScratchDone) break;
     }
   }
 
@@ -989,7 +1052,12 @@ function attachScratchInteraction(mount, printColumn) {
     if (fapespScratchDone || (!event.isPrimary && event.pointerType !== 'mouse')) {
       return;
     }
+    if (!ctx) {
+      paintGoldFoil();
+    }
     scratching = true;
+    hasStartedScratch = true;
+    resizeObserver?.disconnect();
     frame.setAttribute('data-scratching', '');
     canvas.setPointerCapture(event.pointerId);
     const point = getPoint(event);
@@ -1004,10 +1072,6 @@ function attachScratchInteraction(mount, printColumn) {
     const point = getPoint(event);
     eraseSegment(lastPoint ?? point, point);
     lastPoint = point;
-    strokes += 1;
-    if (strokes % 6 === 0) {
-      checkCoverage();
-    }
   });
 
   const endScratch = () => {
@@ -1016,17 +1080,26 @@ function attachScratchInteraction(mount, printColumn) {
     }
     scratching = false;
     lastPoint = null;
-    checkCoverage();
   };
   canvas.addEventListener('pointerup', endScratch);
   canvas.addEventListener('pointercancel', endScratch);
   revealBtn.addEventListener('click', revealScratch);
 
-  requestAnimationFrame(() => {
-    if (frame.isConnected) {
-      paintGoldFoil();
-    }
-  });
+  const schedulePaint = () => {
+    requestAnimationFrame(() => {
+      if (frame.isConnected) {
+        paintGoldFoil();
+      }
+    });
+  };
+  schedulePaint();
+  if (!image.complete) {
+    image.addEventListener('load', schedulePaint, { once: true });
+  }
+  if (typeof ResizeObserver === 'function') {
+    resizeObserver = new ResizeObserver(schedulePaint);
+    resizeObserver.observe(frame);
+  }
 }
 
 const pascalStates = [
@@ -1627,6 +1700,7 @@ function showPhoto(index) {
     captionColumn.append(createHugCounter(prints[0]));
   }
   schedulePascalRoamer(index + 1);
+  preloadUpcomingPhotos(index, 2);
   window.scrollTo(0, 0);
   renderRoom();
   if (chapter.id === 'nos-dois-2026' && letterTrack.preload !== 'auto') {
@@ -1708,7 +1782,7 @@ function openDedication(opener) {
   const fullTexts = paragraphs.map(p => p.textContent);
   const runId = ++letterTypingRun;
 
-  if (!roomMotion.matches || yearbook.classList.contains('effects-paused')) {
+  if (!effectsEnabled()) {
     prelude.hidden = true;
     letterShell.hidden = false;
     root.dataset.stage = 'done';
@@ -1917,11 +1991,11 @@ const memoryPairItems = [
 ];
 
 const gabiLanternWishes = [
-  { label: 'Seu sorriso', x: 14, y: 62, sway: 10, delay: -.4 },
-  { label: 'Sua força', x: 32, y: 40, sway: -12, delay: -1.6 },
-  { label: 'Sua fé', x: 50, y: 66, sway: 11, delay: -2.3 },
-  { label: 'Sua delicadeza', x: 68, y: 38, sway: -10, delay: -.9 },
-  { label: 'Nosso futuro', x: 86, y: 60, sway: 12, delay: -1.9 },
+  { label: 'Seu sorriso', x: 24, y: 34, sway: 8, delay: -.4 },
+  { label: 'Sua força', x: 76, y: 32, sway: -9, delay: -1.6 },
+  { label: 'Sua fé', x: 50, y: 54, sway: 9, delay: -2.3 },
+  { label: 'Sua delicadeza', x: 24, y: 74, sway: -8, delay: -.9 },
+  { label: 'Nosso futuro', x: 76, y: 74, sway: 9, delay: -1.9 },
 ];
 
 function shuffleList(items) {
@@ -1960,7 +2034,7 @@ function setupPairBoard(board, status, celebration) {
     img.src = item.src;
     img.alt = '';
     img.loading = 'eager';
-    img.decoding = 'sync';
+    img.decoding = 'async';
     const label = document.createElement('span');
     label.className = 'pair-card-label';
     label.textContent = item.label;
@@ -2070,13 +2144,12 @@ function showGabiInterlude() {
 
   // Track visual slot [0, 1, 2] of each DOM envelope for animated shell-game swaps
   const slots = [0, 1, 2];
-  let shuffling = roomMotion.matches;
+  let shuffling = effectsEnabled();
   let misses = 0;
 
   function syncSlotTransforms(arcMap = {}) {
     envelopes.forEach((env, domIdx) => {
-      const shift = (slots[domIdx] - domIdx) * 109;
-      env.style.setProperty('--env-shift', shift + '%');
+      env.style.setProperty('--env-delta', String(slots[domIdx] - domIdx));
       env.style.setProperty('--env-arc', (arcMap[domIdx] ?? 0) + 'px');
       env.setAttribute('aria-label', 'Abrir envelope ' + (slots[domIdx] + 1));
     });
@@ -2376,9 +2449,9 @@ function bringGiftForward() {
   const scale = targetWidth / gift.width;
   scene.dataset.approaching = '';
   return giftWrap.animate([
-    { translate: '0 0', scale: 1 },
-    { translate: deltaX + 'px ' + deltaY + 'px', scale },
-  ], { duration: 560, easing: 'cubic-bezier(.2,.72,.22,1)', fill: 'forwards' });
+    { transform: 'translate3d(0, 0, 0) scale(1)' },
+    { transform: 'translate3d(' + deltaX + 'px, ' + deltaY + 'px, 0) scale(' + scale + ')' },
+  ], { duration: 520, easing: 'cubic-bezier(.2,.72,.22,1)', fill: 'forwards' });
 }
 
 const tearLabels = ['Rasgar o papel', 'Rasgar mais', 'Rasgar a última parte'];
@@ -2520,7 +2593,7 @@ async function openSceneObject() {
   }
 
   sceneObject.disabled = true;
-  const approach = opensGift && roomMotion.matches ? bringGiftForward() : null;
+  const approach = opensGift && effectsEnabled() ? bringGiftForward() : null;
   try {
     if (approach) {
       await Promise.allSettled([approach.finished]);
